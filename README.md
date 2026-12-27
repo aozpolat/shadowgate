@@ -10,6 +10,8 @@
 > **Live Interactive Architecture & Benchmark Studio:** **[https://aozpolat.github.io/shadowgate/](https://aozpolat.github.io/shadowgate/)**
 > Explore all 6 routing paths live in the browser (no install required), toggle simulated Frontier HTTP `429` outages & Shadow Mode, inspect production code patterns per pipeline stage, model monthly API bills, and review all 6 verified benchmark charts. *(Self-contained single file in [`web/index.html`](web/index.html) with zero external CDNs.)*
 
+> **Scope Note:** Shadowgate is an **experimental reference implementation and benchmark lab** — not a drop-in production gateway or hosted product. It was built to measure real LLM serving tradeoffs (hybrid routing, shadow eval, alert-storm stampedes, Little's Law queueing, and local MLX batching) reproducibly on a single machine with raw numbers.
+
 ---
 
 ## Why Shadowgate Exists
