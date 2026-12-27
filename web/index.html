@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shadowgate — Hybrid LLM Inference, Shadow-Eval &amp; Load Benchmark</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --bg-elev: #0f131b;
+      --surface: #141925;
+      --surface-2: #1a2130;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --local: #10b981;
+      --local-soft: rgba(16, 185, 129, 0.14);
+      --frontier: #f59e0b;
+      --frontier-soft: rgba(245, 158, 11, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.15);
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.10), transparent 70%),
+        linear-gradient(to bottom, var(--bg), #06080c);
+      min-height: 100vh;
+    }
+
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 20px 64px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(16,185,129,0.22));
+      border: 1px solid rgba(56,189,248,0.38);
+      display: grid; place-items: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+    .brand h1 { margin: 0; font-size: 16.5px; font-weight: 650; letter-spacing: -0.02em; }
+    .brand p { margin: 1px 0 0; font-size: 12px; color: var(--muted); }
+    .kpi-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+    .kpi-pill {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 11px; border-radius: 8px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 11.5px;
+    }
+    .kpi-pill .k { color: var(--muted); }
+    .kpi-pill .v { color: var(--fg); font-weight: 600; }
+    .kpi-pill .v.good { color: var(--local); }
+
+    /* Section Titles */
+    .block-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 34px 0 14px;
+    }
+    .block-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .block-head span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Control Deck */
+    .deck {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 14px; border-radius: 12px;
+      background: var(--bg-elev); border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+      margin-bottom: 16px;
+    }
+    .deck-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .deck-label {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--dim); margin-right: 4px;
+    }
+    .btn {
+      appearance: none; border: 1px solid var(--border);
+      background: var(--surface); color: var(--fg);
+      padding: 7px 11px; border-radius: 8px;
+      font-family: var(--sans); font-size: 12px; font-weight: 550;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: border-color 140ms ease, background 140ms ease, transform 90ms ease;
+    }
+    .btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+    .btn:active { transform: translateY(1px); }
+    .btn.active { border-color: rgba(56, 189, 248, 0.65); background: var(--accent-soft); color: #e0f2fe; }
+    .btn.primary { background: var(--accent); color: #04131c; border-color: transparent; font-weight: 650; }
+    .btn.primary:hover { background: #7dd3fc; }
+    .dot { width: 7px; height: 7px; border-radius: 99px; display: inline-block; flex-shrink: 0; }
+    .toggle-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 11.5px; color: var(--muted); cursor: pointer; user-select: none;
+    }
+    .toggle-chip input { accent-color: var(--accent); margin: 0; }
+    .toggle-chip.on { color: var(--fg); border-color: rgba(244, 63, 94, 0.5); background: var(--danger-soft); }
+
+    /* Main Split */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(340px, 0.92fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) { .workspace { grid-template-columns: 1fr; } }
+
+    .panel {
+      border-radius: 14px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .panel-title { font-size: 13px; font-weight: 650; letter-spacing: -0.01em; }
+    .panel-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* 2D SVG Architecture Stage */
+    .stage-wrap {
+      position: relative;
+      padding: 12px;
+      background:
+        radial-gradient(circle at 1px 1px, rgba(148,163,184,0.12) 1px, transparent 0) 0 0 / 22px 22px,
+        linear-gradient(180deg, rgba(15,19,27,0.4), rgba(9,11,16,0.9));
+    }
+    svg.arch { width: 100%; height: auto; display: block; user-select: none; }
+    .node-group { cursor: pointer; }
+    .node-card {
+      fill: #131824; stroke: rgba(148, 163, 184, 0.22); stroke-width: 1.2;
+      transition: stroke 160ms ease, fill 160ms ease, filter 160ms ease;
+    }
+    .node-group:hover .node-card { fill: #182032; stroke: rgba(148, 163, 184, 0.5); }
+    .node-group.selected .node-card { fill: #172033; stroke: var(--accent); stroke-width: 1.9; }
+    .node-group.pulse .node-card { stroke-width: 2.2; filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.45)); }
+    .conduit { fill: none; stroke: rgba(148, 163, 184, 0.22); stroke-width: 2; stroke-linecap: round; }
+    .conduit.active-local { stroke: rgba(16, 185, 129, 0.72); stroke-width: 2.6; }
+    .conduit.active-frontier { stroke: rgba(245, 158, 11, 0.78); stroke-width: 2.6; }
+    .conduit.active-cache { stroke: rgba(56, 189, 248, 0.85); stroke-width: 2.6; }
+    .conduit.active-overflow { stroke: rgba(244, 63, 94, 0.85); stroke-width: 2.5; stroke-dasharray: 6 4; }
+    .conduit.active-shadow { stroke: rgba(167, 139, 250, 0.72); stroke-width: 2; stroke-dasharray: 4 4; }
+
+    .stage-footer {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--border); background: rgba(9, 11, 16, 0.65);
+    }
+    @media (max-width: 640px) { .stage-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stat-cell { padding: 11px 14px; border-right: 1px solid var(--border); }
+    .stat-cell:last-child { border-right: none; }
+    .stat-k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--dim); font-weight: 600; }
+    .stat-v { margin-top: 3px; font-family: var(--mono); font-size: 14.5px; font-weight: 650; color: var(--fg); }
+    .stat-sub { margin-top: 1px; font-size: 11px; color: var(--muted); }
+
+    /* Tabs & X-Ray */
+    .tabs { display: flex; gap: 4px; padding: 3px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--surface-2); color: var(--fg); }
+
+    .xray-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+    .section-h {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 650; text-transform: uppercase;
+      letter-spacing: 0.07em; color: var(--muted); margin-bottom: 6px;
+    }
+    .code-box {
+      padding: 10px 12px; border-radius: 9px; background: #080a0f;
+      border: 1px solid var(--border); font-family: var(--mono); font-size: 11.5px;
+      line-height: 1.55; color: #cbd5e1; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .hl-vol { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-bottom: 1px dashed rgba(245, 158, 11, 0.7); padding: 0 3px; border-radius: 3px; }
+    .hl-keep { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border-bottom: 1px solid rgba(16, 185, 129, 0.6); padding: 0 3px; border-radius: 3px; }
+    .hl-rule { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; padding: 1px 5px; border-radius: 4px; font-family: var(--mono); font-size: 11px; }
+
+    .wf-row { display: grid; grid-template-columns: 108px 1fr 56px; align-items: center; gap: 8px; font-size: 11.5px; margin-bottom: 6px; }
+    .wf-track { height: 14px; border-radius: 4px; background: #080a0f; border: 1px solid var(--border); overflow: hidden; display: flex; }
+    .wf-seg { height: 100%; transition: width 420ms cubic-bezier(.22,1,.36,1); }
+    .wf-prefill { background: var(--accent); }
+    .wf-think { background: var(--purple); }
+    .wf-decode { background: var(--local); }
+    .wf-val { font-family: var(--mono); text-align: right; color: var(--fg); font-size: 11px; }
+
+    .trace-list { display: flex; flex-direction: column; gap: 6px; }
+    .trace-item {
+      display: flex; align-items: flex-start; gap: 9px; padding: 7px 10px;
+      border-radius: 8px; background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+      font-size: 12px; opacity: 0.38; transition: opacity 220ms ease, border-color 220ms ease, background 220ms ease;
+    }
+    .trace-item.reached { opacity: 1; border-color: var(--border-strong); background: var(--surface); }
+    .trace-badge {
+      font-family: var(--mono); font-size: 10.5px; padding: 1px 6px; border-radius: 4px;
+      background: rgba(148,163,184,0.14); color: var(--fg); white-space: nowrap; margin-top: 1px;
+    }
+    .summary-banner {
+      padding: 11px 13px; border-radius: 10px;
+      background: var(--accent-soft); border: 1px solid rgba(56, 189, 248, 0.34);
+      font-size: 12.5px; line-height: 1.5; color: var(--fg);
+    }
+    .summary-banner .sb-k {
+      display: block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent); margin-bottom: 3px; font-family: var(--mono);
+    }
+    .summary-banner.tone-local { background: var(--local-soft); border-color: rgba(16, 185, 129, 0.35); }
+    .summary-banner.tone-local .sb-k { color: var(--local); }
+    .summary-banner.tone-frontier { background: var(--frontier-soft); border-color: rgba(245, 158, 11, 0.36); }
+    .summary-banner.tone-frontier .sb-k { color: var(--frontier); }
+    .summary-banner.tone-purple { background: var(--purple-soft); border-color: rgba(167, 139, 250, 0.38); }
+    .summary-banner.tone-purple .sb-k { color: var(--purple); }
+    .summary-banner.tone-danger { background: var(--danger-soft); border-color: rgba(244, 63, 94, 0.38); }
+    .summary-banner.tone-danger .sb-k { color: var(--danger); }
+
+    details.tech-drawer {
+      border-radius: 10px; background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    details.tech-drawer summary {
+      list-style: none; cursor: pointer; padding: 9px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; font-weight: 600; color: var(--muted); user-select: none;
+    }
+    details.tech-drawer summary::-webkit-details-marker { display: none; }
+    details.tech-drawer summary:hover { background: rgba(255,255,255,0.03); color: var(--fg); }
+    details.tech-drawer summary .chev { font-family: var(--mono); font-size: 10px; color: var(--dim); transition: transform 150ms ease; }
+    details.tech-drawer[open] summary .chev { transform: rotate(90deg); color: var(--accent); }
+    details.tech-drawer[open] summary { border-bottom: 1px solid var(--border); color: var(--fg); }
+    details.tech-drawer .drawer-body { padding: 11px 12px 12px; }
+    .concept-card { padding: 11px 13px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); }
+    .concept-card h4 { margin: 0 0 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+    .concept-card p { margin: 0; font-size: 12.5px; color: var(--fg); line-height: 1.55; }
+    .evidence-box {
+      padding: 10px 12px; border-radius: 9px; background: var(--local-soft);
+      border: 1px solid rgba(16, 185, 129, 0.32); font-family: var(--mono); font-size: 11.5px; color: #a7f3d0; line-height: 1.55;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* Cost Simulator */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.5fr);
+      gap: 16px;
+      padding: 16px;
+    }
+    @media (max-width: 900px) { .sim-grid { grid-template-columns: 1fr; } }
+    .sim-ctrl { display: flex; flex-direction: column; gap: 14px; }
+    .slider-box {
+      padding: 11px 13px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border);
+    }
+    .slider-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+    .slider-top strong { font-family: var(--mono); color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    select.tier-select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; background: #090b10;
+      color: var(--fg); border: 1px solid var(--border-strong); font-family: var(--mono); font-size: 12px;
+    }
+    .sim-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 680px) { .sim-cards { grid-template-columns: 1fr; } }
+    .sim-card {
+      padding: 14px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .sim-card.winner { border-color: rgba(16, 185, 129, 0.55); background: linear-gradient(180deg, rgba(16,185,129,0.09), var(--surface)); }
+    .sim-card .tag { font-size: 10.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+    .sim-card .price { font-family: var(--mono); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .sim-card .meta { font-size: 11.5px; color: var(--muted); font-family: var(--mono); line-height: 1.55; }
+    .verdict-bar {
+      margin-top: 12px; padding: 11px 14px; border-radius: 10px;
+      background: rgba(56, 189, 248, 0.09); border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 12.5px; color: #e0f2fe; line-height: 1.5;
+    }
+
+    /* 6-Chart Benchmark Grid */
+    .bench-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 960px) { .bench-grid { grid-template-columns: 1fr; } }
+    .chart-card {
+      border-radius: 14px; background: var(--bg-elev); border: 1px solid var(--border);
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .chart-head h3 { margin: 0; font-size: 13.5px; font-weight: 650; }
+    .chart-head p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+    .chart-badge {
+      font-family: var(--mono); font-size: 10.5px; padding: 3px 7px; border-radius: 6px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--accent); white-space: nowrap;
+    }
+    .bar-row { display: grid; grid-template-columns: 118px 1fr 78px; align-items: center; gap: 10px; font-size: 11.5px; }
+    .bar-track { height: 12px; border-radius: 4px; background: #080a0f; border: 1px solid var(--border); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 3px; }
+    .bar-val { font-family: var(--mono); text-align: right; font-size: 11px; color: var(--fg); }
+    .takeaway {
+      font-size: 12px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--border); line-height: 1.5;
+    }
+    .takeaway strong { color: var(--fg); }
+
+    footer.foot {
+      margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      font-size: 12px; color: var(--dim); font-family: var(--mono);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h6l3-7 4 14 3-7h0"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Shadowgate · Hybrid Inference &amp; Shadow-Eval Lab</h1>
+          <p>Apple M4 Pro (Qwen3-8B-4bit MLX) + Gemini SSE · Verified on 200 production logs &amp; live concurrency stress</p>
+        </div>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-pill"><span class="k">200-Case Hybrid</span><span class="v good">95.5% Action · -58.3% Cost</span></div>
+        <div class="kpi-pill"><span class="k">Reliability</span><span class="v good">200/200 JSON (100%)</span></div>
+        <div class="kpi-pill"><span class="k">Alert Storm</span><span class="v">5.2&times; RPS · -80% LLM Calls</span></div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: INTERACTIVE PIPELINE X-RAY -->
+    <section class="deck">
+      <div class="deck-group">
+        <span class="deck-label">Route Path</span>
+        <button class="btn active" data-sc="ci" title="Clean K8s OOM log -> handled locally at $0"><span class="dot" style="background:var(--local)"></span>1. Local Fast Path ($0)</button>
+        <button class="btn" data-sc="repeat" title="Same crash from a different pod -> volatile IDs stripped -> 0.01ms hit"><span class="dot" style="background:var(--accent)"></span>2. Cache Hit (0.01ms)</button>
+        <button class="btn" data-sc="cascade" title="Gateway 502 masking Redis OOM -> red-herring rule escalates to Frontier"><span class="dot" style="background:var(--frontier)"></span>3. Cascade &rarr; Cloud</button>
+        <button class="btn" data-sc="crash" title="iOS Crashlytics trace where local 8B scores 34% -> escalated to Frontier"><span class="dot" style="background:var(--frontier)"></span>4. Weak Domain &rarr; Cloud</button>
+        <button class="btn" data-sc="storm" title="30 duplicate alerts at c=15 -> Singleflight coalesces to 6 GPU calls"><span class="dot" style="background:var(--purple)"></span>5. Alert Storm (Singleflight)</button>
+        <button class="btn" data-sc="overflow" title="4th unique request hits cap=3 -> shed to Frontier to avoid 7.6s queue"><span class="dot" style="background:var(--danger)"></span>6. GPU Overflow (Cap=3)</button>
+      </div>
+      <div class="deck-group">
+        <label class="toggle-chip" id="chip-429" title="Simulate Frontier returning HTTP 429/503 to watch bidirectional fallback">
+          <input type="checkbox" id="chk-429" /> Simulate Frontier 429
+        </label>
+        <label class="toggle-chip" id="chip-shadow" title="Enable async non-blocking Shadow Mode comparison">
+          <input type="checkbox" id="chk-shadow" /> Shadow Mode
+        </label>
+        <button class="btn primary" id="btn-replay">&#9654; Fire Request</button>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <!-- LEFT: Crisp 2D Hardware Schematic -->
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">Interactive Pipeline Topology (2D Schematic)</div>
+            <div class="panel-sub">Click any stage to inspect its mental model, production rationale, and repo pattern</div>
+          </div>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--accent)"></i>Cache</span>
+            <span><i class="dot" style="background:var(--local)"></i>Local</span>
+            <span><i class="dot" style="background:var(--frontier)"></i>Frontier</span>
+            <span><i class="dot" style="background:var(--purple)"></i>Singleflight/Shadow</span>
+            <span><i class="dot" style="background:var(--danger)"></i>Overflow/429</span>
+          </div>
+        </div>
+
+        <div class="stage-wrap">
+          <svg id="arch-svg" class="arch" viewBox="0 0 820 430" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="glow-blue" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="4" result="b" />
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <linearGradient id="top-bar-blue" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+              <linearGradient id="top-bar-green" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/>
+              </linearGradient>
+              <linearGradient id="top-bar-amber" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
+              <linearGradient id="top-bar-purple" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#7c3aed"/>
+              </linearGradient>
+            </defs>
+
+            <rect x="14" y="14" width="538" height="312" rx="12" fill="rgba(56,189,248,0.025)" stroke="rgba(148,163,184,0.10)" stroke-dasharray="4 4"/>
+            <text x="26" y="32" fill="#64748b" font-size="10.5" font-weight="600" font-family="ui-monospace, monospace">SHADOWGATE ASYNC GATEWAY (FASTAPI · UVICORN)</text>
+
+            <rect x="572" y="14" width="234" height="312" rx="12" fill="rgba(16,185,129,0.025)" stroke="rgba(148,163,184,0.10)" stroke-dasharray="4 4"/>
+            <text x="584" y="32" fill="#64748b" font-size="10.5" font-weight="600" font-family="ui-monospace, monospace">INFERENCE BACKENDS (SSE)</text>
+
+            <path id="path-ingress-cache" class="conduit" d="M 148 164 L 194 164" />
+            <path id="path-cache-sf" class="conduit" d="M 332 164 L 378 164" />
+            <path id="path-cache-fast" class="conduit" d="M 263 216 C 263 266, 263 362, 340 374" stroke-dasharray="4 4"/>
+            <path id="path-sf-router" class="conduit" d="M 447 216 L 447 248" />
+            <path id="path-router-local" class="conduit" d="M 532 274 C 562 274, 558 106, 594 106" />
+            <path id="path-router-frontier" class="conduit" d="M 532 284 C 562 284, 560 248, 594 248" />
+            <path id="path-overflow" class="conduit" d="M 692 162 C 742 184, 742 198, 692 214" stroke-dasharray="5 4"/>
+            <path id="path-fallback-local" class="conduit" d="M 650 214 C 606 196, 606 180, 650 162" stroke-dasharray="5 4"/>
+            <path id="path-shadow-fanout" class="conduit" d="M 692 248 C 776 248, 776 106, 788 106" stroke-dasharray="3 4"/>
+            <path id="path-to-db" class="conduit" d="M 692 302 C 692 356, 610 376, 512 376" />
+
+            <text x="536" y="138" fill="#10b981" font-size="10" font-weight="600" font-family="ui-monospace, monospace">61% ($0)</text>
+            <text x="536" y="242" fill="#f59e0b" font-size="10" font-weight="600" font-family="ui-monospace, monospace">39% Hard</text>
+            <text x="728" y="191" fill="#f43f5e" font-size="9.5" font-weight="600" font-family="ui-monospace, monospace">ovf / 429</text>
+            <text x="176" y="346" fill="#38bdf8" font-size="9.5" font-weight="600" font-family="ui-monospace, monospace">0.01ms HIT</text>
+
+            <g class="node-group" data-node="ingress" transform="translate(26, 114)">
+              <rect class="node-card" width="122" height="100" rx="10" />
+              <rect x="10" y="6" width="102" height="3" rx="1.5" fill="url(#top-bar-blue)" />
+              <text x="12" y="27" fill="#f1f5f9" font-size="12" font-weight="650">FastAPI Ingress</text>
+              <text x="12" y="43" fill="#94a3b8" font-size="10.5" font-family="ui-monospace, monospace">POST /v1/infer</text>
+              <rect x="12" y="56" width="98" height="30" rx="6" fill="#090b10" stroke="rgba(148,163,184,0.14)" />
+              <text id="svg-ingress-stat" x="20" y="75" fill="#7dd3fc" font-size="10.5" font-family="ui-monospace, monospace">pool: httpx</text>
+            </g>
+
+            <g class="node-group" data-node="cache" transform="translate(194, 114)">
+              <rect class="node-card" width="138" height="100" rx="10" />
+              <rect x="10" y="6" width="118" height="3" rx="1.5" fill="url(#top-bar-blue)" />
+              <text x="12" y="27" fill="#f1f5f9" font-size="12" font-weight="650">Normalize Cache</text>
+              <text x="12" y="43" fill="#94a3b8" font-size="10.5" font-family="ui-monospace, monospace">cache.py · SHA-256</text>
+              <rect x="12" y="56" width="114" height="30" rx="6" fill="#090b10" stroke="rgba(148,163,184,0.14)" />
+              <text id="svg-cache-stat" x="20" y="75" fill="#94a3b8" font-size="10.5" font-family="ui-monospace, monospace">status: READY</text>
+            </g>
+
+            <g class="node-group" data-node="singleflight" transform="translate(378, 114)">
+              <rect class="node-card" width="154" height="100" rx="10" />
+              <rect x="10" y="6" width="134" height="3" rx="1.5" fill="url(#top-bar-purple)" />
+              <text x="12" y="27" fill="#f1f5f9" font-size="12" font-weight="650">Singleflight</text>
+              <text x="12" y="43" fill="#94a3b8" font-size="10.5" font-family="ui-monospace, monospace">asyncio.shield()</text>
+              <rect x="12" y="56" width="130" height="30" rx="6" fill="#090b10" stroke="rgba(148,163,184,0.14)" />
+              <text id="svg-sf-stat" x="20" y="75" fill="#c4b5fd" font-size="10.5" font-family="ui-monospace, monospace">coalesced: 0</text>
+            </g>
+
+            <g class="node-group selected" data-node="router" transform="translate(358, 248)">
+              <rect class="node-card" width="174" height="66" rx="10" />
+              <rect x="10" y="6" width="154" height="3" rx="1.5" fill="url(#top-bar-blue)" />
+              <text x="12" y="26" fill="#f1f5f9" font-size="12" font-weight="650">Hybrid Router</text>
+              <text id="svg-router-rule" x="12" y="43" fill="#7dd3fc" font-size="10.5" font-family="ui-monospace, monospace">hybrid_local_default</text>
+              <text x="12" y="57" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace">cap=3 · bidirectional fallback</text>
+            </g>
+
+            <g class="node-group" data-node="local" transform="translate(594, 52)">
+              <rect class="node-card" width="194" height="110" rx="10" />
+              <rect x="10" y="6" width="174" height="3" rx="1.5" fill="url(#top-bar-green)" />
+              <text x="12" y="27" fill="#f1f5f9" font-size="12" font-weight="650">MLX 4-bit GPU (M4 Pro)</text>
+              <text x="12" y="43" fill="#94a3b8" font-size="10.5" font-family="ui-monospace, monospace">Qwen3-8B · ~48 tok/s · $0</text>
+              <text x="12" y="65" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace">IN-FLIGHT CAP (MAX 3)</text>
+              <rect id="gpu-slot-0" x="12" y="72" width="52" height="12" rx="3" fill="#1e293b" stroke="rgba(148,163,184,0.2)"/>
+              <rect id="gpu-slot-1" x="70" y="72" width="52" height="12" rx="3" fill="#1e293b" stroke="rgba(148,163,184,0.2)"/>
+              <rect id="gpu-slot-2" x="128" y="72" width="52" height="12" rx="3" fill="#1e293b" stroke="rgba(148,163,184,0.2)"/>
+              <text id="svg-local-stat" x="12" y="100" fill="#6ee7b7" font-size="10" font-family="ui-monospace, monospace">KV prefix cached · p95 1.39s</text>
+            </g>
+
+            <g class="node-group" data-node="frontier" transform="translate(594, 214)">
+              <rect class="node-card" width="194" height="88" rx="10" />
+              <rect x="10" y="6" width="174" height="3" rx="1.5" fill="url(#top-bar-amber)" />
+              <text x="12" y="27" fill="#f1f5f9" font-size="12" font-weight="650">Frontier Cloud API</text>
+              <text x="12" y="43" fill="#94a3b8" font-size="10.5" font-family="ui-monospace, monospace">gemini-3.5-flash-lite SSE</text>
+              <rect x="12" y="53" width="170" height="24" rx="5" fill="#090b10" stroke="rgba(148,163,184,0.14)" />
+              <text id="svg-frontier-stat" x="20" y="69" fill="#fde68a" font-size="10" font-family="ui-monospace, monospace">84% exact · 98% action</text>
+            </g>
+
+            <g class="node-group" data-node="storage" transform="translate(340, 344)">
+              <rect class="node-card" width="172" height="68" rx="10" />
+              <rect x="10" y="6" width="152" height="3" rx="1.5" fill="url(#top-bar-purple)" />
+              <text x="12" y="26" fill="#f1f5f9" font-size="12" font-weight="650">SQLite WAL + Shadow</text>
+              <text x="12" y="42" fill="#94a3b8" font-size="10.5" font-family="ui-monospace, monospace">asyncio.to_thread()</text>
+              <text id="svg-db-stat" x="12" y="58" fill="#c4b5fd" font-size="10" font-family="ui-monospace, monospace">TTFT · TTFC · agreement</text>
+            </g>
+
+            <g id="packet-layer"></g>
+          </svg>
+        </div>
+
+        <div class="stage-footer">
+          <div class="stat-cell">
+            <div class="stat-k">Served By</div>
+            <div class="stat-v" id="st-served">local_nothink</div>
+            <div class="stat-sub" id="st-reason">hybrid_local_default</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Latency (TTFT / Total)</div>
+            <div class="stat-v" id="st-lat">495ms / 911ms</div>
+            <div class="stat-sub" id="st-speed">48.3 tok/s · KV cached</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Request Cost</div>
+            <div class="stat-v" id="st-cost" style="color:var(--local)">$0.00000</div>
+            <div class="stat-sub" id="st-save">100% API cost saved</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">Action Decision</div>
+            <div class="stat-v" id="st-action">page_oncall</div>
+            <div class="stat-sub" id="st-sev">critical · memory_oom</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Request X-Ray & Node Inspector -->
+      <aside class="panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title" id="xray-title">Request X-Ray</div>
+            <div class="panel-sub" id="xray-sub">Inspect exact normalization diff, latency waterfall &amp; JSON</div>
+          </div>
+          <div class="tabs">
+            <button class="tab-btn active" id="tab-xray">Live X-Ray</button>
+            <button class="tab-btn" id="tab-node">Node Inspector</button>
+          </div>
+        </div>
+
+        <div id="view-xray" class="xray-body">
+          <div class="summary-banner tone-local" id="xr-summary-box">
+            <span class="sb-k" id="xr-summary-tag">WHAT JUST HAPPENED</span>
+            <span id="xr-summary"></span>
+          </div>
+
+          <div>
+            <div class="section-h">
+              <span>1. Execution Trace</span>
+              <span style="font-family:var(--mono);color:var(--accent);" id="xr-policy">policy=hybrid</span>
+            </div>
+            <div class="trace-list" id="xr-trace"></div>
+          </div>
+
+          <div>
+            <div class="section-h">
+              <span>2. Triage Output (Strict Pydantic JSON)</span>
+              <span style="color:var(--local);font-family:var(--mono);">VALID JSON ✓</span>
+            </div>
+            <div class="code-box" id="xr-json" style="color:#a7f3d0;"></div>
+          </div>
+
+          <details class="tech-drawer">
+            <summary>
+              <span><span class="chev">&#9654;</span>&nbsp; Deep Dive: Normalization &amp; Cache Key Diff</span>
+              <span class="hl-rule" id="xr-hash">sha256: 4a8c91e0</span>
+            </summary>
+            <div class="drawer-body">
+              <div class="code-box" id="xr-log"></div>
+              <div style="display:flex;gap:12px;margin-top:6px;font-size:11px;color:var(--muted);">
+                <span><span class="hl-vol">amber</span> = stripped before hash</span>
+                <span><span class="hl-keep">green</span> = preserved (changes SLA)</span>
+              </div>
+            </div>
+          </details>
+
+          <details class="tech-drawer">
+            <summary>
+              <span><span class="chev">&#9654;</span>&nbsp; Deep Dive: Latency Breakdown (Prefill / Think / Decode)</span>
+              <span class="hl-rule" id="xr-lat-badge">911ms</span>
+            </summary>
+            <div class="drawer-body">
+              <div id="xr-waterfall"></div>
+            </div>
+          </details>
+        </div>
+
+        <div id="view-node" class="xray-body" style="display:none;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <div style="font-size:15px;font-weight:650;" id="ni-name">Hybrid Router</div>
+              <div style="font-size:11.5px;color:var(--muted);font-family:var(--mono);" id="ni-file">src/shadowgate/router.py</div>
+            </div>
+            <span class="hl-rule" id="ni-pattern">Rule + Cap + Fallback</span>
+          </div>
+          <div class="concept-card">
+            <h4>What It Does (Mental Model)</h4>
+            <p id="ni-what"></p>
+          </div>
+          <div class="concept-card">
+            <h4>Why We Built It (Real Bug / Bottleneck Solved)</h4>
+            <p id="ni-why"></p>
+          </div>
+          <div>
+            <div class="section-h"><span>Verified Shadowgate Evidence</span></div>
+            <div class="evidence-box" id="ni-proof"></div>
+          </div>
+          <div>
+            <div class="section-h"><span>Actual Production Pattern in Repo</span></div>
+            <div class="code-box" id="ni-code"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- SECTION 2: INTERACTIVE COST & LATENCY SIMULATOR -->
+    <div class="block-head">
+      <h2>Monthly API Bill &amp; Latency Simulator</h2>
+      <span>Powered by our 200-case token counts (avg 1,110 in / 39 out) &amp; empirical 60% local / 40% frontier split</span>
+    </div>
+
+    <section class="panel">
+      <div class="sim-grid">
+        <div class="sim-ctrl">
+          <div class="slider-box">
+            <div class="slider-top">
+              <span>Daily Incident &amp; CI Logs</span>
+              <strong id="sim-vol-lbl">50,000 / day</strong>
+            </div>
+            <input type="range" id="sim-vol" min="1" max="500" step="1" value="50" />
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-top:4px;font-family:var(--mono);">
+              <span>1k/day</span><span>50k/day</span><span>500k/day</span>
+            </div>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <span>Alert Storm Duplicate Rate (Cache + Singleflight)</span>
+              <strong id="sim-dup-lbl">35%</strong>
+            </div>
+            <input type="range" id="sim-dup" min="0" max="75" step="5" value="35" />
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-top:4px;font-family:var(--mono);">
+              <span>0% unique</span><span>35% typical</span><span>75% storm</span>
+            </div>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top"><span>Frontier Model Pricing Tier</span></div>
+            <select id="sim-tier" class="tier-select">
+              <option value="0.10,0.40">Gemini 3.5 Flash-Lite ($0.10 / $0.40 per 1M)</option>
+              <option value="0.80,4.00" selected>Mid-Tier Cloud — Haiku / Flash ($0.80 / $4.00 per 1M)</option>
+              <option value="3.00,15.00">Flagship Frontier — Sonnet / Pro ($3.00 / $15.00 per 1M)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="sim-cards">
+            <div class="sim-card">
+              <span class="tag">Frontier-Only (No Cache)</span>
+              <div class="price" id="sim-f-cost" style="color:var(--frontier)">$1,566/mo</div>
+              <div class="meta">
+                Exact: <strong>84.0%</strong> · Action: <strong>98.0%</strong><br/>
+                JSON Valid: 99.0% (198/200)<br/>
+                p50: 1.51s · p95: 4.98s
+              </div>
+            </div>
+
+            <div class="sim-card winner">
+              <span class="tag" style="color:var(--local);">Shadowgate Hybrid + Cache</span>
+              <div class="price" id="sim-h-cost" style="color:var(--local)">$407/mo</div>
+              <div class="meta">
+                Exact: <strong>74.5%</strong> · Action: <strong>95.5%</strong><br/>
+                JSON Valid: <strong style="color:var(--local);">100% (200/200)</strong><br/>
+                <span id="sim-h-save" style="color:var(--local);font-weight:650;">Saves $1,159/mo (-74%)</span>
+              </div>
+            </div>
+
+            <div class="sim-card">
+              <span class="tag">Local-Only (Qwen3-8B-4bit)</span>
+              <div class="price" style="color:var(--accent)">$0 API</div>
+              <div class="meta">
+                Exact: <strong>65.5%</strong> · Action: <strong>92.0%</strong><br/>
+                JSON Valid: 99.5% (199/200)<br/>
+                p50: 0.95s · p95: 1.39s (c=1)
+              </div>
+            </div>
+          </div>
+
+          <div class="verdict-bar" id="sim-verdict"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 6 VERIFIED BENCHMARK CHARTS -->
+    <div class="block-head">
+      <h2>Verified Experimental Evidence (Weeks 1–3)</h2>
+      <span>All numbers taken directly from benchmark/web_export.json — zero cherry-picking</span>
+    </div>
+
+    <section class="bench-grid">
+      <!-- Chart 1: 200-Case Combined Policy Comparison -->
+      <article class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3>1. 200-Case Eval: Exact vs. Action Accuracy</h3>
+            <p>20 dev + 180 unseen holdout logs (540+ live calls, zero rule edits)</p>
+          </div>
+          <span class="chart-badge">200/200 JSON</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div class="bar-row"><span>Frontier Exact</span><div class="bar-track"><div class="bar-fill" style="width:84%;background:var(--frontier)"></div></div><span class="bar-val">84.0% (168)</span></div>
+          <div class="bar-row"><span>Hybrid Exact</span><div class="bar-track"><div class="bar-fill" style="width:74.5%;background:var(--local)"></div></div><span class="bar-val">74.5% (149)</span></div>
+          <div class="bar-row"><span>Local Exact</span><div class="bar-track"><div class="bar-fill" style="width:65.5%;background:var(--accent)"></div></div><span class="bar-val">65.5% (131)</span></div>
+          <div style="height:1px;background:var(--border);margin:2px 0;"></div>
+          <div class="bar-row"><span>Frontier Action</span><div class="bar-track"><div class="bar-fill" style="width:98%;background:var(--frontier)"></div></div><span class="bar-val">98.0%</span></div>
+          <div class="bar-row"><span>Hybrid Action</span><div class="bar-track"><div class="bar-fill" style="width:95.5%;background:var(--local)"></div></div><span class="bar-val">95.5% (-58%$)</span></div>
+          <div class="bar-row"><span>Local Action</span><div class="bar-track"><div class="bar-fill" style="width:92%;background:var(--accent)"></div></div><span class="bar-val">92.0% ($0)</span></div>
+        </div>
+        <div class="takeaway">
+          <strong>Key finding:</strong> Bidirectional fallback caught 1 local JSON error and 1 cloud 503 — giving <strong>Hybrid 200/200 (100%) valid JSON</strong>, higher reliability than either provider alone.
+        </div>
+      </article>
+
+      <!-- Chart 2: Domain Breakdown (Honest Failure Analysis) -->
+      <article class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3>2. Domain Breakdown on 180 Unseen Holdout Logs</h3>
+            <p>Where local 8B shines vs. where even Frontier struggles</p>
+          </div>
+          <span class="chart-badge">Honest Teardown</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="bar-row"><span>backend_infra (29)</span><div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--local)"></div></div><span class="bar-val">Hyb 90% &gt; 86%</span></div>
+          <div class="bar-row"><span>backend_api (61)</span><div class="bar-track"><div class="bar-fill" style="width:87%;background:var(--local)"></div></div><span class="bar-val">Hyb 87% / 98%</span></div>
+          <div class="bar-row"><span>ci_cd (43)</span><div class="bar-track"><div class="bar-fill" style="width:77%;background:var(--accent)"></div></div><span class="bar-val">Hyb 77% / 93%</span></div>
+          <div class="bar-row"><span>crashlytics (47)</span><div class="bar-track"><div class="bar-fill" style="width:43%;background:var(--danger)"></div></div><span class="bar-val">Hyb 43% / 53%</span></div>
+        </div>
+        <div class="takeaway">
+          <strong>Root cause:</strong> Native Crashlytics traces tripped <em>every</em> model on category (confusing <code>EXC_BAD_ACCESS</code> segfaults with <code>memory_oom</code>), yet operational <code>action</code> still stayed at <strong>96.1%–97.8%</strong>.
+        </div>
+      </article>
+
+      <!-- Chart 3: Thinking vs No-Think & 4-Shot Ablation -->
+      <article class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3>3. Local Qwen3-8B: Thinking vs. 4-Shot Calibration</h3>
+            <p>Why turning on reasoning hurt both speed and accuracy</p>
+          </div>
+          <span class="chart-badge">Dev 20 Ablation</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div class="bar-row"><span>No-Think 4-Shot</span><div class="bar-track"><div class="bar-fill" style="width:60%;background:var(--local)"></div></div><span class="bar-val">60% · 1.6s p95</span></div>
+          <div class="bar-row"><span>Think (t=0.6)</span><div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--purple)"></div></div><span class="bar-val">50% · 27.4s p95</span></div>
+          <div class="bar-row"><span>No-Think 0-Shot</span><div class="bar-track"><div class="bar-fill" style="width:45%;background:var(--accent)"></div></div><span class="bar-val">45% · 1.9s p95</span></div>
+          <div class="bar-row"><span>Think (t=0.0)</span><div class="bar-track"><div class="bar-fill" style="width:40%;background:var(--danger)"></div></div><span class="bar-val">40% · 46.8s loop</span></div>
+        </div>
+        <div class="takeaway">
+          <strong>Counter-intuitive win:</strong> Adding 4 compact examples increased accuracy <strong>+15 pts</strong> and <em>cut</em> latency <strong>-19%</strong> (KV cache absorbed prompt for +5ms TTFT while compact JSON cut output 34 &rarr; 21 tokens).
+        </div>
+      </article>
+
+      <!-- Chart 4: Little's Law Queueing Curve -->
+      <article class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3>4. Little's Law Queueing Curve (M4 Pro MLX)</h3>
+            <p>20 unique holdout logs/level · Cache OFF · ~1.59 req/s ceiling</p>
+          </div>
+          <span class="chart-badge">9.2&times; p95 Spike</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div class="bar-row"><span>c = 1 (1.09 rps)</span><div class="bar-track"><div class="bar-fill" style="width:10.8%;background:var(--local)"></div></div><span class="bar-val">1.06s p95</span></div>
+          <div class="bar-row"><span>c = 4 (1.44 rps)</span><div class="bar-track"><div class="bar-fill" style="width:34.9%;background:var(--accent)"></div></div><span class="bar-val">3.41s p95</span></div>
+          <div class="bar-row"><span>c = 8 (1.35 rps)</span><div class="bar-track"><div class="bar-fill" style="width:93.4%;background:var(--frontier)"></div></div><span class="bar-val">9.13s p95</span></div>
+          <div class="bar-row"><span>c = 15 (1.59 rps)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--danger)"></div></div><span class="bar-val">9.78s p95</span></div>
+        </div>
+        <div class="takeaway">
+          <strong>Physics verified:</strong> Beyond c=4 throughput saturates (~1.59 req/s); Little's Law predicts <code>15 / 1.59 = 9.43s</code> — measured p50 was <strong>9.52s</strong> (within 90ms!).
+        </div>
+      </article>
+
+      <!-- Chart 5: Alert Storm Stampede vs Singleflight -->
+      <article class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3>5. Alert Storm: Cache Stampede vs. Singleflight</h3>
+            <p>30 reqs (6 roots &times; 5 mutated pod/ts copies) at c=15 · $0</p>
+          </div>
+          <span class="chart-badge">5.2&times; Throughput</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div class="bar-row"><span>No Cache (30 GPU)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--danger)"></div></div><span class="bar-val">19.68s p95</span></div>
+          <div class="bar-row"><span>Cache Only (20 GPU)</span><div class="bar-track"><div class="bar-fill" style="width:86.5%;background:var(--frontier)"></div></div><span class="bar-val">17.03s p95</span></div>
+          <div class="bar-row"><span>+ Singleflight (6 GPU)</span><div class="bar-track"><div class="bar-fill" style="width:25.1%;background:var(--local)"></div></div><span class="bar-val">4.95s p95</span></div>
+        </div>
+        <div class="takeaway">
+          <strong>Stampede exposed:</strong> Plain caching still leaked <strong>20/30</strong> GPU calls during the initial burst. Adding <code>asyncio.shield()</code> coalesced 18 duplicates &rarr; exact minimum <strong>6 LLM calls (-80%)</strong>.
+        </div>
+      </article>
+
+      <!-- Chart 6: Queue Overflow + Prefill-Heavy Batching -->
+      <article class="chart-card">
+        <div class="chart-head">
+          <div>
+            <h3>6. Queue Overflow (c=8) &amp; Decode Batching</h3>
+            <p>20 completely unique holdout logs (0% cache hit)</p>
+          </div>
+          <span class="chart-badge">-83% p50 · -68% p95</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div class="bar-row"><span>Local Only (c=8)</span><div class="bar-track"><div class="bar-fill" style="width:86%;background:var(--danger)"></div></div><span class="bar-val">7.68s p95</span></div>
+          <div class="bar-row"><span>Hybrid No-Ovf</span><div class="bar-track"><div class="bar-fill" style="width:59%;background:var(--frontier)"></div></div><span class="bar-val">5.30s p95</span></div>
+          <div class="bar-row"><span>Hybrid + Ovf (cap=3)</span><div class="bar-track"><div class="bar-fill" style="width:27.6%;background:var(--local)"></div></div><span class="bar-val">2.47s p95</span></div>
+          <div style="height:1px;background:var(--border);margin:2px 0;"></div>
+          <div class="bar-row"><span>MLX Batch OFF (dc=1)</span><div class="bar-track"><div class="bar-fill" style="width:82%;background:var(--muted)"></div></div><span class="bar-val">1.09 rps · 7.8s</span></div>
+          <div class="bar-row"><span>MLX Batch ON (dc=8)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--purple)"></div></div><span class="bar-val">1.33 rps · 8.9s</span></div>
+        </div>
+        <div class="takeaway">
+          <strong>Serving insight:</strong> Because log triage is <em>prefill-heavy</em> (~900 in, 21 out), decode batching only lifts throughput +22% (and nudges p95 up). Shedding excess load via <strong>cap=3 overflow</strong> slashed p95 by <strong>3.1&times;</strong>.
+        </div>
+      </article>
+    </section>
+
+    <footer class="foot">
+      <span>Shadowgate · Applied AI Systems Showcase (Project #1)</span>
+      <span>Hardware: Apple M4 Pro 24GB · MLX 0.33 / mlx-lm 0.32.2 · FastAPI + SQLite WAL</span>
+    </footer>
+  </div>
+
+  <script>
+    // --- Real Verified Scenarios ---
+    const SCENARIOS = {
+      ci: {
+        tone: "tone-local",
+        summary: "Clean Kubernetes OOM log with no red-herring cascade — routed straight to local M4 Pro GPU in 0.91s for $0, saving 100% API cost.",
+        hash: "sha256: 4a8c91e0", served: "local_nothink", reason: "hybrid_local_default",
+        ttft: 495, total: 911, speed: "48.3 tok/s · KV cached", cost: "$0.00000", save: "100% API cost saved",
+        gpuSlots: 1, cacheState: "MISS -> SET", sfState: "leader: 1",
+        logHtml: `Kubernetes Event | namespace=prod-core | pod=<span class="hl-vol">orders-worker-7c9d4f8b9-x2k9p</span>
+<span class="hl-vol">2026-12-21T11:02:10Z</span> WARNING Back-off restarting failed container
+Reason: <span class="hl-keep">OOMKilled</span> | <span class="hl-keep">Exit Code: 137</span> | Restarts: <span class="hl-keep">14 in 10m</span>
+Metric Alert: <span class="hl-keep">checkout_order_queue_lag=18400</span> | Prod fulfillment stalled.`,
+        json: { severity: "critical", category: "memory_oom", component: "infra", action: "page_oncall" },
+        steps: [
+          { node: "ingress", tag: "0ms", text: "Accepted on pooled async FastAPI route (/v1/infer)." },
+          { node: "cache", tag: "0.1ms", text: "Normalized pod hash & timestamp -> Cache MISS." },
+          { node: "singleflight", tag: "0.1ms", text: "Registered leader Future in _inflight map." },
+          { node: "router", tag: "0.2ms", text: "No Crashlytics/cascade/length trigger -> route to Local MLX (cap 1/3)." },
+          { node: "local", tag: "911ms", text: "Qwen3-8B-4bit streamed 21 compact JSON tokens at 48.3 tok/s ($0)." },
+          { node: "storage", tag: "async", text: "Recorded TTFT/decode/cost via asyncio.to_thread() to SQLite WAL." }
+        ],
+        paths: ["path-ingress-cache", "path-cache-sf", "path-sf-router", "path-router-local", "path-to-db"],
+        packetColor: "#10b981",
+        waterfalls: [
+          { label: "Local no-think", prefill: 495, think: 0, decode: 416, total: 911 },
+          { label: "Gemini SSE", prefill: 1210, think: 0, decode: 65, total: 1275 },
+          { label: "Local think", prefill: 510, think: 6032, decode: 799, total: 7341 }
+        ]
+      },
+      repeat: {
+        tone: "tone-cache",
+        summary: "The same K8s crash fired from a different pod 2 days later — volatile pod ID & timestamp were stripped, producing an instant 0.01ms Cache HIT (0 GPU & 0 API calls).",
+        hash: "sha256: 4a8c91e0 (MATCH!)", served: "cache", reason: "cache_hit",
+        ttft: 0.01, total: 0.01, speed: "144,000x faster · 0 tokens", cost: "$0.00000", save: "0 GPU & 0 API calls",
+        gpuSlots: 0, cacheState: "HIT (0.01ms)", sfState: "bypassed",
+        logHtml: `Kubernetes Event | namespace=prod-core | pod=<span class="hl-vol">orders-worker-a1b2c3d4e-z9q1m</span>
+<span class="hl-vol">2026-12-23T21:25:00Z</span> WARNING Back-off restarting failed container
+Reason: <span class="hl-keep">OOMKilled</span> | <span class="hl-keep">Exit Code: 137</span> | Restarts: <span class="hl-keep">14 in 10m</span>
+Metric Alert: <span class="hl-keep">checkout_order_queue_lag=18400</span> | Prod fulfillment stalled.`,
+        json: { severity: "critical", category: "memory_oom", component: "infra", action: "page_oncall" },
+        steps: [
+          { node: "ingress", tag: "0ms", text: "Second alert arrived from a different K8s pod 2 days later." },
+          { node: "cache", tag: "0.01ms", text: "Volatile pod suffix & timestamp stripped -> IDENTICAL SHA-256 -> CACHE HIT!" },
+          { node: "storage", tag: "async", text: "Skipped GPU & Frontier completely; logged cache_hit=true to SQLite WAL." }
+        ],
+        paths: ["path-ingress-cache", "path-cache-fast"],
+        packetColor: "#38bdf8",
+        waterfalls: [
+          { label: "Normalize Cache", prefill: 0.01, think: 0, decode: 0, total: 0.01 },
+          { label: "Cold Local MLX", prefill: 794, think: 0, decode: 651, total: 1445 },
+          { label: "Frontier API", prefill: 1420, think: 0, decode: 88, total: 1508 }
+        ]
+      },
+      cascade: {
+        tone: "tone-frontier",
+        summary: "Multi-service failure (Gateway 502 masking Redis OOM) — router detected the 'upstream + 502' cascade and escalated to Frontier so the root cause wasn't misattributed to API Gateway.",
+        hash: "sha256: 7c2e90f4", served: "gemini", reason: "hybrid_frontier_gateway_cascade",
+        ttft: 590, total: 636, speed: "251 tok/s · 0 local risk", cost: "$0.00014", save: "Hard cascade protected",
+        gpuSlots: 0, cacheState: "MISS -> SET", sfState: "leader: 1",
+        logHtml: `<span class="hl-vol">2026-12-23T20:10:00Z</span> ERROR api-gateway <span class="hl-vol">req_id=z8801</span> <span class="hl-keep">status=502</span> err="<span class="hl-keep">upstream</span> closed"
+<span class="hl-vol">2026-12-23T20:10:01Z</span> ERROR checkout-svc cause="RedisError: <span class="hl-keep">OOM maxmemory</span>"
+<span class="hl-vol">2026-12-23T20:10:02Z</span> ERROR redis-locks used=2147483648 eviction=noeviction
+<span class="hl-vol">2026-12-23T20:10:05Z</span> ALERT env=prod <span class="hl-keep">checkout_pay_5xx_rate=81%</span>`,
+        json: { severity: "critical", category: "memory_oom", component: "cache", action: "page_oncall" },
+        steps: [
+          { node: "ingress", tag: "0ms", text: "Multi-service checkout outage log received." },
+          { node: "cache", tag: "0.1ms", text: "Normalized req_id & timestamps -> Cache MISS." },
+          { node: "singleflight", tag: "0.1ms", text: "Registered leader Future." },
+          { node: "router", tag: "0.2ms", text: "Detected 'upstream' + 'status=502' -> pre-routed straight to Frontier (red-herring protection)." },
+          { node: "frontier", tag: "636ms", text: "Gemini ignored api-gateway symptom and attributed root cause to cache / memory_oom." },
+          { node: "storage", tag: "async", text: "Logged telemetry + cached valid JSON for subsequent duplicate alerts." }
+        ],
+        paths: ["path-ingress-cache", "path-cache-sf", "path-sf-router", "path-router-frontier", "path-to-db"],
+        packetColor: "#f59e0b",
+        waterfalls: [
+          { label: "Gemini SSE", prefill: 590, think: 0, decode: 46, total: 636 },
+          { label: "Local no-think", prefill: 1080, think: 0, decode: 413, total: 1493 },
+          { label: "Local think", prefill: 790, think: 7880, decode: 754, total: 9424 }
+        ]
+      },
+      crash: {
+        tone: "tone-frontier",
+        summary: "Native iOS Crashlytics trace with a third-party SDK trap — escalated to Frontier because local 8B only scores 34% exact on mobile traces (while Frontier catches the vendor SDK + kill-switch action).",
+        hash: "sha256: b31a55d2", served: "gemini", reason: "hybrid_frontier_crashlytics",
+        ttft: 5410, total: 5475, speed: "Cold-start 1.80% SLA", cost: "$0.00015", save: "8B only gets 34% here",
+        gpuSlots: 0, cacheState: "MISS -> SET", sfState: "leader: 1",
+        logHtml: `<span class="hl-keep">Firebase Crashlytics - iOS</span> | env=prod | <span class="hl-keep">crash_rate=1.80%</span> (5100 users)
+Exception Type: <span class="hl-keep">EXC_BAD_ACCESS (SIGSEGV)</span> | Crashed: Thread 4
+0  <span class="hl-keep">VendorAdAnalyticsSDK</span>  <span class="hl-vol">0x107f4a81c</span> GADInternalSessionManager::recordEvent
+--- Thread 0 (NOT crashed) ---
+1  ShopApp  <span class="hl-vol">0x102b04410</span> AppDelegate.didFinishLaunching`,
+        json: { severity: "critical", category: "client_bug", component: "third_party", action: "page_oncall" },
+        steps: [
+          { node: "ingress", tag: "0ms", text: "iOS Crashlytics native stack trace received." },
+          { node: "cache", tag: "0.1ms", text: "Stripped hex frame pointers (preserving crash_rate=1.80%) -> Cache MISS." },
+          { node: "singleflight", tag: "0.1ms", text: "Registered leader Future." },
+          { node: "router", tag: "0.2ms", text: "Matched 'firebase crashlytics' -> pre-routed directly to Frontier." },
+          { node: "frontier", tag: "5475ms", text: "Attributed component='third_party' while still triggering page_oncall for kill-switch." },
+          { node: "storage", tag: "async", text: "Logged telemetry; note local_think (t=0) looped 46.8s on this exact case!" }
+        ],
+        paths: ["path-ingress-cache", "path-cache-sf", "path-sf-router", "path-router-frontier", "path-to-db"],
+        packetColor: "#f59e0b",
+        waterfalls: [
+          { label: "Gemini SSE", prefill: 5410, think: 0, decode: 65, total: 5475 },
+          { label: "Local think t=0.6", prefill: 810, think: 25555, decode: 797, total: 27162 },
+          { label: "Local think t=0.0", prefill: 810, think: 45988, decode: 0, total: 46798 }
+        ]
+      },
+      storm: {
+        tone: "tone-purple",
+        summary: "30 alert copies hit simultaneously (6 roots × 5 pods) — Singleflight coalesced 18 in-flight duplicates onto 6 leader GPU calls (-80% compute, 5.2× faster throughput).",
+        hash: "sha256: 6 roots (18 coalesced!)", served: "local + coalesced", reason: "singleflight_coalesced",
+        ttft: 495, total: 2471, speed: "6.05 req/s (5.2x faster!)", cost: "$0.00000", save: "30 -> 6 LLM calls (-80%)",
+        gpuSlots: 3, cacheState: "6 HIT / 6 MISS", sfState: "coalesced: 18!",
+        logHtml: `Burst: 30 concurrent alerts arriving at c=15 (6 root errors &times; 5 copies)
+Copy #1: <span class="hl-vol">2026-12-23T22:00:00Z</span> <span class="hl-vol">req_id=storm_000</span> ... -> <span class="hl-keep">LEADER (calls GPU)</span>
+Copy #2..5: <span class="hl-vol">2026-12-23T22:00:01Z</span> <span class="hl-vol">req_id=storm_001..004</span> -> <span class="hl-keep">AWAIT asyncio.shield(leader)</span>`,
+        json: { severity: "critical", category: "memory_oom", component: "infra", action: "page_oncall" },
+        steps: [
+          { node: "ingress", tag: "0ms", text: "30 mutated alert copies hit /v1/infer simultaneously (c=15)." },
+          { node: "cache", tag: "0.2ms", text: "All 5 copies per root normalize to the same SHA-256 key." },
+          { node: "singleflight", tag: "0.3ms", text: "Prevented Cache Stampede: only 6 leaders hit GPU; 18 concurrent followers coalesced!" },
+          { node: "local", tag: "2.47s p50", text: "MLX processed 6 calls instead of 30 -> wall time dropped 25.8s -> 5.0s (-81%)." },
+          { node: "storage", tag: "async", text: "Remaining 6 trailing copies hit warm MemoryCache in 0.01ms." }
+        ],
+        paths: ["path-ingress-cache", "path-cache-sf", "path-sf-router", "path-router-local", "path-to-db"],
+        packetColor: "#a78bfa",
+        waterfalls: [
+          { label: "Cache+Singleflight", prefill: 800, think: 0, decode: 1671, total: 2471 },
+          { label: "Cache Only (Stampede)", prefill: 6100, think: 0, decode: 2852, total: 8952 },
+          { label: "No Cache", prefill: 8800, think: 0, decode: 3904, total: 12704 }
+        ]
+      },
+      overflow: {
+        tone: "tone-danger",
+        summary: "All 3 local GPU slots were busy with unique logs — instead of piling into a 7.68s Little's Law queue, request #4 overflowed to Frontier, cutting p95 latency by 68%.",
+        hash: "sha256: unique #4", served: "gemini (overflow)", reason: "hybrid_overflow_frontier",
+        ttft: 1120, total: 1190, speed: "3.14 req/s (2.4x faster!)", cost: "$0.00013", save: "p95 cut 7.68s -> 2.47s",
+        gpuSlots: 3, cacheState: "MISS (unique)", sfState: "4 unique keys",
+        logHtml: `Concurrent burst (c=8 unique holdout logs, 0% cache hit):
+Active Local MLX GPU slots: <span class="hl-vol">3 / 3 FULL</span> (atomic _local_inflight == max_local_inflight)
+Incoming log #4: <span class="hl-keep">xcodebuild ARCHIVE FAILED</span> -> shed to Frontier instead of 7.6s queue!`,
+        json: { severity: "high", category: "ci_build", component: "ci_pipeline", action: "create_ticket" },
+        steps: [
+          { node: "ingress", tag: "0ms", text: "8 unique logs arrive simultaneously (cache cannot help)." },
+          { node: "cache", tag: "0.1ms", text: "All 8 normalize to distinct SHA-256 keys -> MISS." },
+          { node: "router", tag: "0.2ms", text: "Slots 1..3 entered Local MLX; request #4 saw _local_inflight == 3 -> OVERFLOW!" },
+          { node: "frontier", tag: "1.19s p50", text: "Shed excess load to Frontier -> p50 dropped 6.89s -> 1.19s (-83%), p95 7.68s -> 2.47s." },
+          { node: "storage", tag: "async", text: "Logged overflow_triggered=true for live capacity monitoring." }
+        ],
+        paths: ["path-ingress-cache", "path-cache-sf", "path-sf-router", "path-router-local", "path-overflow", "path-to-db"],
+        packetColor: "#f43f5e",
+        waterfalls: [
+          { label: "Hybrid + Overflow", prefill: 1050, think: 0, decode: 140, total: 1190 },
+          { label: "Hybrid (No Ovf)", prefill: 3100, think: 0, decode: 1099, total: 4199 },
+          { label: "Local Only (c=8)", prefill: 5850, think: 0, decode: 1043, total: 6893 }
+        ]
+      }
+    };
+
+    const NODE_INFO = {
+      ingress: {
+        name: "FastAPI Async Ingress", file: "src/shadowgate/main.py", pattern: "Lifespan Connection Pool",
+        what: "Accepts HTTP triage requests (/v1/infer) and shares a single httpx.AsyncClient across the entire process lifetime so every request reuses warm TCP/TLS connections.",
+        why: "Creating a new client per request adds 80-200ms TLS handshake latency and leaks sockets under concurrency bursts. Blocking disk I/O inside async routes would freeze the event loop.",
+        proof: "Zero gateway errors across c=1..15 load bursts and 540+ live holdout calls.",
+        code: `@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    async with httpx.AsyncClient(timeout=60.0) as client:\n        app.state.router = InferenceRouter(build_default_providers(client), store)\n        yield\n        await app.state.router.shutdown()`
+      },
+      cache: {
+        name: "Normalize Log Cache", file: "src/shadowgate/cache.py", pattern: "Selective Regex + Fail-Open",
+        what: "Replaces volatile noise (ISO timestamps, UUIDs, req_id, K8s pod hashes, stack hex addresses) with placeholders before SHA-256 hashing, while deliberately preserving semantic numbers (crash_rate, status=500, exit_code=137, watchdog 0x8badf00d).",
+        why: "Naive string caching gets 0% hit rate because every log has a new timestamp/pod ID. Naive number stripping is dangerous: it would merge crash_rate=0.08% (ticket) with crash_rate=2.90% (page_oncall)!",
+        proof: "Duplicate pod/timestamp K8s OOM resolved in 0.01ms ($0) vs 1,445ms cold. Never caches HTTP/parse errors (negative-cache protection).",
+        code: `def normalize_log(log_text: str) -> str:\n    text = _ISO_TS_RE.sub("<TS>", log_text)\n    text = _K8S_POD_RE.sub(r"\\1-<POD>", text)\n    text = _HEX_ADDR_RE.sub(_replace_hex, text)  # keeps 0x8badf00d!\n    return _WHITESPACE_RE.sub(" ", text).strip()`
+      },
+      singleflight: {
+        name: "Singleflight (In-Flight Coalescing)", file: "src/shadowgate/router.py", pattern: "asyncio.Future + shield()",
+        what: "When 5 duplicate alerts arrive in the exact same millisecond, only Request #1 becomes the leader and calls the GPU. Requests #2..#5 await asyncio.shield(leader_fut) and share the leader's result at $0 extra cost.",
+        why: "Plain caching suffers from Cache Stampede (Thundering Herd): under c=15 storms, 20 out of 30 requests missed cache simultaneously before the first response finished.",
+        proof: "Alert storm (30 reqs = 6 roots x 5 copies, c=15): LLM calls dropped 30 -> 6 (-80%), throughput jumped 1.16 -> 6.05 req/s (5.2x), p95 dropped 19.68s -> 4.95s (-75%).",
+        code: `existing = self._inflight.get(cache_key)\nif existing is not None:\n    # shield() ensures one canceled follower never kills the leader!\n    shared_res = await asyncio.shield(existing)\n    return RouteOutcome(..., served_by="coalesced", coalesced=True)`
+      },
+      router: {
+        name: "Hybrid Pre-Router + Cap + Fallback", file: "src/shadowgate/router.py", pattern: "Empirical Rules + Bidirectional Fallback",
+        what: "Applies 3 domain-general rules (Crashlytics stacks, gateway 5xx upstream cascades, >=10 lines) to send hard logs straight to Frontier, routes clean logs to Local MLX up to max_local_inflight=3, overflows excess load to Frontier, and falls back bidirectionally on any error.",
+        why: "Week 1-2 data proved local 8B only hit 34% on Crashlytics and saturated past c=4 (Little's Law), while cloud APIs occasionally threw HTTP 429/503.",
+        proof: "200-case eval: 74.5% exact, 95.5% action, 93.5% component, -58.3% API cost, and 200/200 (100%) valid JSON — beating BOTH local_only (199/200) and frontier_only (198/200)!",
+        code: `if any(m in lower for m in _CRASHLYTICS_MARKERS):\n    return "frontier", "hybrid_frontier_crashlytics"\nif "upstream" in lower and any(c in lower for c in _GATEWAY_5XX_MARKERS):\n    return "frontier", "hybrid_frontier_gateway_cascade"`
+      },
+      local: {
+        name: "Local MLX 4-bit GPU (Apple M4 Pro)", file: "src/shadowgate/providers.py", pattern: "4-bit Bandwidth + KV Prefix Cache",
+        what: "Serves Qwen3-8B-4bit (~4.6 GB) locally over OpenAI-compatible SSE with enable_thinking=false and a KV-cached 4-shot prompt.",
+        why: "Decode is memory-bandwidth bound (~273 GB/s on M4 Pro): 4-bit gives ~3x higher decode ceiling (~48 tok/s) than 16-bit (~17 tok/s) with ultra-predictable p95 (1.39s). Thinking mode was Pareto-dominated (p95 27.4s, 50% exact).",
+        proof: "4-shot jumped accuracy 45% -> 60% and sped up total latency -19% (1.50s -> 1.22s) because KV cache absorbed the prompt (+5ms TTFT) while compact JSON cut output 34 -> 21 tokens.",
+        code: `payload = {\n    "model": "mlx-community/Qwen3-8B-4bit",\n    "stream": True, "stream_options": {"include_usage": True},\n    "chat_template_kwargs": {"enable_thinking": False}\n}`
+      },
+      frontier: {
+        name: "Frontier Cloud API (Gemini SSE)", file: "src/shadowgate/providers.py", pattern: "OpenAI-Compat SSE + Bidirectional Fallback",
+        what: "Streams responses from gemini-3.5-flash-lite over Google's OpenAI-compatible SSE endpoint using the exact same client class as local MLX.",
+        why: "Delivers 84% exact / 98% action accuracy ceiling on multi-service red herrings and absorbs sudden local GPU overflow bursts, though cloud latency is bimodal (p50 0.9-1.5s, p95 5.0-7.9s) and subject to 429/503.",
+        proof: "c=8 overflow shedding cut p50 6.89s -> 1.19s (-83%) and p95 7.68s -> 2.47s (-68%); bidirectional fallback turned HTTP 429/503 errors into 0% user-facing failures.",
+        code: `if frontier_res.error is not None and self.local_key in self.providers:\n    local_res = await local.infer(log_text)\n    return RouteOutcome(..., reason="hybrid_fallback_local", fallback_triggered=True)`
+      },
+      storage: {
+        name: "SQLite WAL & Async Shadow Eval", file: "src/shadowgate/storage.py", pattern: "asyncio.to_thread + Semaphore Backpressure",
+        what: "Persists every run's TTFT, TTFC, decode speed, token counts, USD cost, and Shadow Mode field-by-field agreement to SQLite in WAL mode without blocking the FastAPI event loop.",
+        why: "Synchronous sqlite3 disk writes block asyncio coroutines; fire-and-forget shadow tasks need strong references (to prevent GC cancellation) and a Semaphore cap (to prevent GPU overload).",
+        proof: "All 700+ benchmark & shadow calls persisted with zero lock errors; schema maps 1:1 to Postgres.",
+        code: `async def record(self, result: InferenceResult, case_id: str | None = None) -> int:\n    return await asyncio.to_thread(self._insert_sync, result, case_id)`
+      }
+    };
+
+    let currentScenario = "ci";
+    let animTimers = [];
+
+    function clearAnims() {
+      animTimers.forEach(clearTimeout);
+      animTimers = [];
+      document.getElementById("packet-layer").innerHTML = "";
+      document.querySelectorAll(".conduit").forEach(el => el.setAttribute("class", "conduit"));
+      document.querySelectorAll(".node-group").forEach(el => el.classList.remove("pulse"));
+    }
+
+    function setGpuSlots(n, overflow) {
+      for (let i = 0; i < 3; i++) {
+        document.getElementById(`gpu-slot-${i}`).setAttribute("fill", i < n ? (overflow ? "#f43f5e" : "#10b981") : "#1e293b");
+      }
+    }
+
+    function animatePacketAlong(pathId, color, delayMs, durationMs) {
+      const pathEl = document.getElementById(pathId);
+      if (!pathEl) return;
+      const len = pathEl.getTotalLength();
+      const layer = document.getElementById("packet-layer");
+
+      const tId = setTimeout(() => {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        const halo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        halo.setAttribute("r", "9"); halo.setAttribute("fill", color); halo.setAttribute("opacity", "0.28");
+        const core = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        core.setAttribute("r", "4.2"); core.setAttribute("fill", color); core.setAttribute("filter", "url(#glow-blue)");
+        g.appendChild(halo); g.appendChild(core); layer.appendChild(g);
+
+        const start = performance.now();
+        function frame(now) {
+          const p = Math.min(1, (now - start) / durationMs);
+          const pt = pathEl.getPointAtLength(p * len);
+          g.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+          if (p < 1) requestAnimationFrame(frame);
+          else g.remove();
+        }
+        requestAnimationFrame(frame);
+      }, delayMs);
+      animTimers.push(tId);
+    }
+
+    function renderWaterfall(rows) {
+      const maxTot = Math.max(...rows.map(r => r.total), 1);
+      document.getElementById("xr-waterfall").innerHTML = rows.map(r => {
+        const pW = Math.max(r.prefill > 0 ? 2 : 0, (r.prefill / maxTot) * 100);
+        const tW = (r.think / maxTot) * 100;
+        const dW = (r.decode / maxTot) * 100;
+        const labelVal = r.total < 1 ? `${r.total}ms` : (r.total >= 1000 ? `${(r.total/1000).toFixed(2)}s` : `${Math.round(r.total)}ms`);
+        return `
+          <div class="wf-row">
+            <span style="color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.label}</span>
+            <div class="wf-track">
+              <div class="wf-seg wf-prefill" style="width:${pW}%"></div>
+              <div class="wf-seg wf-think" style="width:${tW}%"></div>
+              <div class="wf-seg wf-decode" style="width:${dW}%"></div>
+            </div>
+            <span class="wf-val">${labelVal}</span>
+          </div>`;
+      }).join("") + `
+        <div style="display:flex;gap:12px;margin-top:4px;font-size:10.5px;color:var(--dim);">
+          <span><i class="dot" style="background:var(--accent)"></i> Prefill (TTFT)</span>
+          <span><i class="dot" style="background:var(--purple)"></i> Hidden Think</span>
+          <span><i class="dot" style="background:var(--local)"></i> Decode</span>
+        </div>`;
+    }
+
+    function runScenario(key) {
+      currentScenario = key;
+      clearAnims();
+      document.querySelectorAll("[data-sc]").forEach(b => b.classList.toggle("active", b.dataset.sc === key));
+      const base = SCENARIOS[key];
+      const sim429 = document.getElementById("chk-429").checked;
+      const simShadow = document.getElementById("chk-shadow").checked;
+
+      let served = base.served, reason = base.reason, cost = base.cost, save = base.save;
+      let summary = base.summary, tone = base.tone;
+      let paths = [...base.paths], steps = [...base.steps], gpuSlots = base.gpuSlots, color = base.packetColor;
+      const usesFrontier = key === "cascade" || key === "crash" || key === "overflow";
+
+      if (sim429 && usesFrontier) {
+        served = "local (fallback)";
+        reason = key === "overflow" ? "hybrid_overflow_fallback_local" : "hybrid_fallback_local";
+        cost = "$0.00000"; save = "0 errors despite 429!";
+        tone = "tone-danger";
+        summary = "Frontier returned HTTP 429 rate-limit — Bidirectional Fallback automatically caught the cloud outage and served valid JSON from local MLX with zero user errors.";
+        gpuSlots = Math.min(3, Math.max(1, gpuSlots));
+        paths.push("path-fallback-local");
+        steps = steps.map(s => s.node === "frontier"
+          ? { node: "frontier", tag: "191ms", text: "Frontier returned HTTP 429 (rate limit) -> Bidirectional Fallback triggered!" }
+          : s
+        );
+        steps.splice(steps.length - 1, 0, {
+          node: "local", tag: "+1.1s", text: "Gracefully served valid JSON via Local MLX fallback (200 OK to user)."
+        });
+      }
+      if (simShadow && key !== "repeat") {
+        paths.push("path-shadow-fanout");
+        steps.push({ node: "storage", tag: "shadow", text: "Non-blocking shadow task compared Primary vs Local and logged agreement to shadow_comparisons." });
+      }
+
+      setGpuSlots(gpuSlots, key === "overflow");
+      document.getElementById("svg-cache-stat").textContent = `status: ${base.cacheState}`;
+      document.getElementById("svg-sf-stat").textContent = base.sfState;
+      document.getElementById("svg-router-rule").textContent = reason;
+      document.getElementById("svg-frontier-stat").textContent = (sim429 && usesFrontier) ? "HTTP 429 -> FALLBACK!" : "84% exact · 98% action";
+
+      const activeClass = key === "repeat" ? "active-cache" : (key === "overflow" ? "active-overflow" : (usesFrontier ? "active-frontier" : "active-local"));
+      paths.forEach(pid => {
+        const el = document.getElementById(pid);
+        if (!el) return;
+        if (pid === "path-overflow" || pid === "path-fallback-local") el.classList.add("active-overflow");
+        else if (pid === "path-shadow-fanout") el.classList.add("active-shadow");
+        else el.classList.add(activeClass);
+      });
+
+      paths.forEach((pid, idx) => {
+        const pCol = (pid === "path-overflow" || pid === "path-fallback-local") ? "#f43f5e"
+          : (pid === "path-shadow-fanout" ? "#a78bfa" : color);
+        animatePacketAlong(pid, pCol, idx * 340, 480);
+        if (key === "storm" && idx <= 1) {
+          for (let d = 1; d <= 3; d++) animatePacketAlong(pid, "#a78bfa", idx * 340 + d * 85, 480);
+        }
+      });
+
+      document.getElementById("st-served").textContent = served;
+      document.getElementById("st-reason").textContent = reason;
+      document.getElementById("st-lat").textContent = `${base.ttft < 1 ? base.ttft : Math.round(base.ttft)}ms / ${base.total >= 1000 ? (base.total/1000).toFixed(2)+'s' : base.total+'ms'}`;
+      document.getElementById("st-speed").textContent = base.speed;
+      document.getElementById("st-cost").textContent = cost;
+      document.getElementById("st-cost").style.color = cost === "$0.00000" ? "var(--local)" : "var(--frontier)";
+      document.getElementById("st-save").textContent = save;
+      document.getElementById("st-action").textContent = base.json.action;
+      document.getElementById("st-sev").textContent = `${base.json.severity} · ${base.json.category} · ${base.json.component}`;
+
+      const sBox = document.getElementById("xr-summary-box");
+      sBox.className = `summary-banner ${tone}`;
+      document.getElementById("xr-summary-tag").textContent = (sim429 && usesFrontier) ? "BIDIRECTIONAL FALLBACK TRIGGERED" : "WHAT JUST HAPPENED";
+      document.getElementById("xr-summary").textContent = summary;
+
+      const totalFmt = base.total >= 1000 ? `${(base.total/1000).toFixed(2)}s` : `${base.total}ms`;
+      document.getElementById("xr-lat-badge").textContent = totalFmt;
+      document.getElementById("xr-hash").textContent = base.hash;
+      document.getElementById("xr-log").innerHTML = base.logHtml;
+      document.getElementById("xr-policy").textContent = simShadow ? "policy=shadow" : "policy=hybrid";
+      document.getElementById("xr-json").textContent = JSON.stringify(base.json, null, 2);
+      renderWaterfall(base.waterfalls);
+
+      const traceEl = document.getElementById("xr-trace");
+      traceEl.innerHTML = steps.map((s, idx) => `<div class="trace-item" id="tr-${idx}"><span class="trace-badge">${s.tag}</span><span>${s.text}</span></div>`).join("");
+      steps.forEach((s, idx) => {
+        const tId = setTimeout(() => {
+          const item = document.getElementById(`tr-${idx}`);
+          if (item) item.classList.add("reached");
+          const nodeEl = document.querySelector(`[data-node="${s.node}"]`);
+          if (nodeEl) { nodeEl.classList.add("pulse"); setTimeout(() => nodeEl.classList.remove("pulse"), 520); }
+        }, idx * 320);
+        animTimers.push(tId);
+      });
+    }
+
+    function inspectNode(id, switchTab = true) {
+      const info = NODE_INFO[id];
+      if (!info) return;
+      document.querySelectorAll(".node-group").forEach(g => g.classList.toggle("selected", g.dataset.node === id));
+      document.getElementById("ni-name").textContent = info.name;
+      document.getElementById("ni-file").textContent = info.file;
+      document.getElementById("ni-pattern").textContent = info.pattern;
+      document.getElementById("ni-what").textContent = info.what;
+      document.getElementById("ni-why").textContent = info.why;
+      document.getElementById("ni-proof").textContent = info.proof;
+      document.getElementById("ni-code").textContent = info.code;
+      if (switchTab) setTab("node");
+    }
+
+    function setTab(which) {
+      const isXray = which === "xray";
+      document.getElementById("tab-xray").classList.toggle("active", isXray);
+      document.getElementById("tab-node").classList.toggle("active", !isXray);
+      document.getElementById("view-xray").style.display = isXray ? "flex" : "none";
+      document.getElementById("view-node").style.display = isXray ? "none" : "flex";
+      document.getElementById("xray-title").textContent = isXray ? "Request X-Ray" : "Architecture Node Inspector";
+      document.getElementById("xray-sub").textContent = isXray
+        ? "Inspect exact normalization diff, latency waterfall & JSON"
+        : "Click any stage in the pipeline to learn how & why it works";
+    }
+
+    // --- Interactive Monthly Cost Simulator ---
+    function fmtMoney(n) {
+      if (n < 10) return `$${n.toFixed(2)}`;
+      return `$${Math.round(n).toLocaleString("en-US")}`;
+    }
+
+    function updateSimulator() {
+      const dailyK = Number(document.getElementById("sim-vol").value); // 1..500 (thousands)
+      const dupPct = Number(document.getElementById("sim-dup").value); // 0..75%
+      const [inRate, outRate] = document.getElementById("sim-tier").value.split(",").map(Number);
+
+      document.getElementById("sim-vol-lbl").textContent = `${(dailyK * 1000).toLocaleString("en-US")} / day`;
+      document.getElementById("sim-dup-lbl").textContent = `${dupPct}%`;
+
+      const monthlyReqs = dailyK * 1000 * 30;
+      const avgIn = 1110, avgOut = 39; // Measured from 200-case benchmark
+      const perReqCost = (avgIn * inRate + avgOut * outRate) / 1_000_000;
+
+      const frontierMonthly = monthlyReqs * perReqCost;
+      // Normalize Cache + Singleflight removes dupPct before hitting router; Hybrid sends 40% of remaining to Frontier.
+      const hybridFrontierShare = (1 - dupPct / 100) * 0.40;
+      const hybridMonthly = frontierMonthly * hybridFrontierShare;
+      const savedMonthly = frontierMonthly - hybridMonthly;
+      const cutPct = frontierMonthly > 0 ? Math.round((savedMonthly / frontierMonthly) * 100) : 0;
+
+      document.getElementById("sim-f-cost").textContent = `${fmtMoney(frontierMonthly)}/mo`;
+      document.getElementById("sim-h-cost").textContent = `${fmtMoney(hybridMonthly)}/mo`;
+      document.getElementById("sim-h-save").textContent = `Saves ${fmtMoney(savedMonthly)}/mo (-${cutPct}%)`;
+
+      const verdictEl = document.getElementById("sim-verdict");
+      if (frontierMonthly < 150) {
+        verdictEl.innerHTML = `<strong>Honest Engineering Verdict:</strong> At <strong>${fmtMoney(frontierMonthly)}/mo</strong>, just use the cheap cloud API directly — unless you need <strong>resilience against cloud 429/503 outages &amp; predictable p95</strong>. (And for strict zero-cloud data privacy, don't use public-cloud Hybrid — use <strong>Local-Only</strong> or an enterprise Zero-Data-Retention / self-hosted VPC tier.)`;
+      } else if (frontierMonthly < 2500) {
+        verdictEl.innerHTML = `<strong>Honest Engineering Verdict:</strong> Hybrid + Normalize Cache saves <strong>${fmtMoney(savedMonthly)}/mo (${fmtMoney(savedMonthly * 12)}/yr)</strong> while keeping 95.5% operational action accuracy and 100% JSON reliability via bidirectional fallback.`;
+      } else {
+        verdictEl.innerHTML = `<strong>Honest Engineering Verdict:</strong> At this scale (<strong>${fmtMoney(frontierMonthly)}/mo</strong>), Shadowgate Hybrid + Singleflight cuts <strong>${fmtMoney(savedMonthly)}/mo (${fmtMoney(savedMonthly * 12)}/yr)</strong> — paying for dedicated self-hosted GPU infrastructure in days.`;
+      }
+    }
+
+    document.querySelectorAll("[data-sc]").forEach(btn => btn.addEventListener("click", () => { setTab("xray"); runScenario(btn.dataset.sc); }));
+    document.getElementById("btn-replay").addEventListener("click", () => { setTab("xray"); runScenario(currentScenario); });
+    document.getElementById("chk-429").addEventListener("change", (e) => { document.getElementById("chip-429").classList.toggle("on", e.target.checked); runScenario(currentScenario); });
+    document.getElementById("chk-shadow").addEventListener("change", () => runScenario(currentScenario));
+    document.querySelectorAll(".node-group").forEach(g => g.addEventListener("click", () => inspectNode(g.dataset.node, true)));
+    document.getElementById("tab-xray").addEventListener("click", () => setTab("xray"));
+    document.getElementById("tab-node").addEventListener("click", () => setTab("node"));
+
+    ["sim-vol", "sim-dup", "sim-tier"].forEach(id => document.getElementById(id).addEventListener("input", updateSimulator));
+
+    inspectNode("router", false);
+    runScenario("ci");
+    updateSimulator();
+  </script>
+</body>
+</html>

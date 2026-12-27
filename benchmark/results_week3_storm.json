@@ -1,0 +1,48 @@
+{
+  "storm_size": 30,
+  "concurrency": 15,
+  "modes": [
+    {
+      "mode": "1_no_cache",
+      "requests": 30,
+      "concurrency": 15,
+      "llm_calls": 30,
+      "cache_hits": 0,
+      "coalesced_hits": 0,
+      "wall_s": 25.79,
+      "throughput_rps": 1.16,
+      "p50_total_ms": 12703.53,
+      "p95_total_ms": 19678.97,
+      "errors": 0,
+      "exact_match": 25
+    },
+    {
+      "mode": "2_cache_only_stampede",
+      "requests": 30,
+      "concurrency": 15,
+      "llm_calls": 20,
+      "cache_hits": 10,
+      "coalesced_hits": 0,
+      "wall_s": 17.92,
+      "throughput_rps": 1.67,
+      "p50_total_ms": 8951.63,
+      "p95_total_ms": 17032.03,
+      "errors": 0,
+      "exact_match": 25
+    },
+    {
+      "mode": "3_cache_plus_singleflight",
+      "requests": 30,
+      "concurrency": 15,
+      "llm_calls": 6,
+      "cache_hits": 6,
+      "coalesced_hits": 18,
+      "wall_s": 4.96,
+      "throughput_rps": 6.05,
+      "p50_total_ms": 2471.27,
+      "p95_total_ms": 4947.3,
+      "errors": 0,
+      "exact_match": 25
+    }
+  ]
+}

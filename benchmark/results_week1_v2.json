@@ -1,0 +1,2228 @@
+{
+  "summaries": {
+    "local_nothink": {
+      "provider": "local_nothink",
+      "model": "mlx-community/Qwen3-8B-4bit",
+      "total": 20,
+      "json_valid": 20,
+      "json_valid_rate": 1.0,
+      "exact_match": 9,
+      "exact_match_rate": 0.45,
+      "field_accuracy": {
+        "severity": 0.7,
+        "category": 0.75,
+        "component": 0.95,
+        "action": 0.7
+      },
+      "by_difficulty": {
+        "easy": {
+          "hits": 2,
+          "total": 7,
+          "rate": 0.2857
+        },
+        "medium": {
+          "hits": 3,
+          "total": 7,
+          "rate": 0.4286
+        },
+        "hard": {
+          "hits": 4,
+          "total": 6,
+          "rate": 0.6667
+        }
+      },
+      "p50_ttft_ms": 798.65,
+      "p95_ttft_ms": 1181.03,
+      "p50_ttfc_ms": 798.65,
+      "p95_ttfc_ms": 1181.03,
+      "p50_total_ms": 1504.49,
+      "p95_total_ms": 1903.52,
+      "total_prompt_tokens": 21107,
+      "total_completion_tokens": 673,
+      "total_cached_tokens": 15881,
+      "total_cost_usd": 0.0
+    },
+    "local_think": {
+      "provider": "local_think",
+      "model": "mlx-community/Qwen3-8B-4bit",
+      "total": 20,
+      "json_valid": 18,
+      "json_valid_rate": 0.9,
+      "exact_match": 8,
+      "exact_match_rate": 0.4,
+      "field_accuracy": {
+        "severity": 0.65,
+        "category": 0.75,
+        "component": 0.75,
+        "action": 0.7
+      },
+      "by_difficulty": {
+        "easy": {
+          "hits": 3,
+          "total": 7,
+          "rate": 0.4286
+        },
+        "medium": {
+          "hits": 1,
+          "total": 7,
+          "rate": 0.1429
+        },
+        "hard": {
+          "hits": 4,
+          "total": 6,
+          "rate": 0.6667
+        }
+      },
+      "p50_ttft_ms": 783.39,
+      "p95_ttft_ms": 1190.92,
+      "p50_ttfc_ms": 8304.47,
+      "p95_ttfc_ms": 12407.61,
+      "p50_total_ms": 9214.06,
+      "p95_total_ms": 21530.57,
+      "total_prompt_tokens": 21027,
+      "total_completion_tokens": 10095,
+      "total_cached_tokens": 15916,
+      "total_cost_usd": 0.0
+    },
+    "gemini": {
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "total": 20,
+      "json_valid": 20,
+      "json_valid_rate": 1.0,
+      "exact_match": 18,
+      "exact_match_rate": 0.9,
+      "field_accuracy": {
+        "severity": 0.95,
+        "category": 1.0,
+        "component": 0.95,
+        "action": 1.0
+      },
+      "by_difficulty": {
+        "easy": {
+          "hits": 5,
+          "total": 7,
+          "rate": 0.7143
+        },
+        "medium": {
+          "hits": 7,
+          "total": 7,
+          "rate": 1.0
+        },
+        "hard": {
+          "hits": 6,
+          "total": 6,
+          "rate": 1.0
+        }
+      },
+      "p50_ttft_ms": 4947.7,
+      "p95_ttft_ms": 7592.06,
+      "p50_ttfc_ms": 4947.7,
+      "p95_ttfc_ms": 7592.06,
+      "p50_total_ms": 5031.45,
+      "p95_total_ms": 7616.81,
+      "total_prompt_tokens": 22216,
+      "total_completion_tokens": 791,
+      "total_cached_tokens": 0,
+      "total_cost_usd": 0.002538
+    }
+  },
+  "cases": {
+    "local_nothink": [
+      {
+        "case_id": "case_001",
+        "difficulty": "easy",
+        "domain": "mobile_crashlytics",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": false,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "client_bug",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 694.26,
+        "ttfc_ms": 694.26,
+        "total_ms": 1397.13,
+        "prompt_tokens": 989,
+        "completion_tokens": 34,
+        "cached_tokens": 786,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_002",
+        "difficulty": "easy",
+        "domain": "mobile_crashlytics",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": true,
+          "component": true,
+          "action": false
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "mobile_client",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "memory_oom",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 623.63,
+        "ttfc_ms": 623.63,
+        "total_ms": 1322.23,
+        "prompt_tokens": 987,
+        "completion_tokens": 35,
+        "cached_tokens": 791,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_003",
+        "difficulty": "easy",
+        "domain": "backend_api",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": true,
+          "component": true,
+          "action": false
+        },
+        "expected": {
+          "severity": "low",
+          "category": "auth",
+          "component": "auth_service",
+          "action": "ignore"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "auth",
+          "component": "auth_service",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 605.17,
+        "ttfc_ms": 605.17,
+        "total_ms": 1281.38,
+        "prompt_tokens": 955,
+        "completion_tokens": 33,
+        "cached_tokens": 786,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_004",
+        "difficulty": "easy",
+        "domain": "ci_cd",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": true,
+          "component": true,
+          "action": false
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "network",
+          "component": "third_party",
+          "action": "auto_retry"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "network",
+          "component": "third_party",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 624.36,
+        "ttfc_ms": 624.36,
+        "total_ms": 1286.81,
+        "prompt_tokens": 952,
+        "completion_tokens": 33,
+        "cached_tokens": 786,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_005",
+        "difficulty": "easy",
+        "domain": "backend_infra",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "infra",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "infra",
+          "action": "page_oncall"
+        },
+        "error": null,
+        "ttft_ms": 605.03,
+        "ttfc_ms": 605.03,
+        "total_ms": 1325.05,
+        "prompt_tokens": 960,
+        "completion_tokens": 35,
+        "cached_tokens": 786,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_006",
+        "difficulty": "easy",
+        "domain": "ci_cd",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 538.97,
+        "ttfc_ms": 538.97,
+        "total_ms": 1229.43,
+        "prompt_tokens": 934,
+        "completion_tokens": 34,
+        "cached_tokens": 786,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_007",
+        "difficulty": "easy",
+        "domain": "mobile_crashlytics",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": false,
+          "action": true
+        },
+        "expected": {
+          "severity": "low",
+          "category": "client_bug",
+          "component": "third_party",
+          "action": "ignore"
+        },
+        "predicted": {
+          "severity": "low",
+          "category": "client_bug",
+          "component": "mobile_client",
+          "action": "ignore"
+        },
+        "error": null,
+        "ttft_ms": 608.94,
+        "ttfc_ms": 608.94,
+        "total_ms": 1279.23,
+        "prompt_tokens": 990,
+        "completion_tokens": 33,
+        "cached_tokens": 804,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_008",
+        "difficulty": "medium",
+        "domain": "mobile_crashlytics",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 815.58,
+        "ttfc_ms": 815.58,
+        "total_ms": 1530.37,
+        "prompt_tokens": 1049,
+        "completion_tokens": 34,
+        "cached_tokens": 792,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_009",
+        "difficulty": "medium",
+        "domain": "backend_api",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": false,
+          "component": true,
+          "action": false
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "config",
+          "component": "auth_service",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "auth",
+          "component": "auth_service",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 1069.89,
+        "ttfc_ms": 1069.89,
+        "total_ms": 1761.07,
+        "prompt_tokens": 1150,
+        "completion_tokens": 33,
+        "cached_tokens": 797,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_010",
+        "difficulty": "medium",
+        "domain": "ci_cd",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 802.09,
+        "ttfc_ms": 802.09,
+        "total_ms": 1496.43,
+        "prompt_tokens": 1020,
+        "completion_tokens": 34,
+        "cached_tokens": 791,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_011",
+        "difficulty": "medium",
+        "domain": "backend_api",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": false
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "network",
+          "component": "third_party",
+          "action": "auto_retry"
+        },
+        "predicted": {
+          "severity": "medium",
+          "category": "network",
+          "component": "third_party",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 787.57,
+        "ttfc_ms": 787.57,
+        "total_ms": 1481.03,
+        "prompt_tokens": 1050,
+        "completion_tokens": 33,
+        "cached_tokens": 798,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_012",
+        "difficulty": "medium",
+        "domain": "backend_api",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "database",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "database",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 974.64,
+        "ttfc_ms": 974.64,
+        "total_ms": 1643.04,
+        "prompt_tokens": 1113,
+        "completion_tokens": 33,
+        "cached_tokens": 798,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_013",
+        "difficulty": "medium",
+        "domain": "ci_cd",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": false
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "auto_retry"
+        },
+        "predicted": {
+          "severity": "medium",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 795.21,
+        "ttfc_ms": 795.21,
+        "total_ms": 1512.54,
+        "prompt_tokens": 1032,
+        "completion_tokens": 34,
+        "cached_tokens": 791,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_014",
+        "difficulty": "medium",
+        "domain": "backend_api",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": false,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "config",
+          "component": "api_gateway",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "network",
+          "component": "api_gateway",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 867.97,
+        "ttfc_ms": 867.97,
+        "total_ms": 1533.74,
+        "prompt_tokens": 1065,
+        "completion_tokens": 33,
+        "cached_tokens": 798,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_015",
+        "difficulty": "hard",
+        "domain": "backend_api",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": true,
+          "category": false,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "database",
+          "component": "database",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "critical",
+          "category": "concurrency",
+          "component": "database",
+          "action": "page_oncall"
+        },
+        "error": null,
+        "ttft_ms": 1611.7,
+        "ttfc_ms": 1611.7,
+        "total_ms": 2306.03,
+        "prompt_tokens": 1329,
+        "completion_tokens": 34,
+        "cached_tokens": 798,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_016",
+        "difficulty": "hard",
+        "domain": "mobile_crashlytics",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": true,
+          "category": false,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "client_bug",
+          "component": "third_party",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "critical",
+          "category": "concurrency",
+          "component": "third_party",
+          "action": "page_oncall"
+        },
+        "error": null,
+        "ttft_ms": 964.49,
+        "ttfc_ms": 964.49,
+        "total_ms": 1701.24,
+        "prompt_tokens": 1120,
+        "completion_tokens": 35,
+        "cached_tokens": 803,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_017",
+        "difficulty": "hard",
+        "domain": "backend_infra",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "low",
+          "category": "config",
+          "component": "infra",
+          "action": "ignore"
+        },
+        "predicted": {
+          "severity": "low",
+          "category": "config",
+          "component": "infra",
+          "action": "ignore"
+        },
+        "error": null,
+        "ttft_ms": 698.79,
+        "ttfc_ms": 698.79,
+        "total_ms": 1320.15,
+        "prompt_tokens": 1009,
+        "completion_tokens": 31,
+        "cached_tokens": 797,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_018",
+        "difficulty": "hard",
+        "domain": "mobile_crashlytics",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 1158.36,
+        "ttfc_ms": 1158.36,
+        "total_ms": 1882.33,
+        "prompt_tokens": 1177,
+        "completion_tokens": 34,
+        "cached_tokens": 803,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_019",
+        "difficulty": "hard",
+        "domain": "backend_api",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "cache",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "cache",
+          "action": "page_oncall"
+        },
+        "error": null,
+        "ttft_ms": 955.06,
+        "ttfc_ms": 955.06,
+        "total_ms": 1708.78,
+        "prompt_tokens": 1105,
+        "completion_tokens": 35,
+        "cached_tokens": 798,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_020",
+        "difficulty": "hard",
+        "domain": "ci_cd",
+        "provider": "local_nothink",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "auth",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "auth",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 1068.54,
+        "ttfc_ms": 1068.54,
+        "total_ms": 1731.79,
+        "prompt_tokens": 1121,
+        "completion_tokens": 33,
+        "cached_tokens": 792,
+        "cost_usd": 0.0
+      }
+    ],
+    "local_think": [
+      {
+        "case_id": "case_001",
+        "difficulty": "easy",
+        "domain": "mobile_crashlytics",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "client_bug",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "medium",
+          "category": "client_bug",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 598.49,
+        "ttfc_ms": 7016.1,
+        "total_ms": 7755.19,
+        "prompt_tokens": 985,
+        "completion_tokens": 337,
+        "cached_tokens": 803,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_002",
+        "difficulty": "easy",
+        "domain": "mobile_crashlytics",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": true,
+          "component": true,
+          "action": false
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "mobile_client",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "memory_oom",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 601.53,
+        "ttfc_ms": 7273.71,
+        "total_ms": 8053.35,
+        "prompt_tokens": 983,
+        "completion_tokens": 340,
+        "cached_tokens": 791,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_003",
+        "difficulty": "easy",
+        "domain": "backend_api",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": true,
+          "component": true,
+          "action": false
+        },
+        "expected": {
+          "severity": "low",
+          "category": "auth",
+          "component": "auth_service",
+          "action": "ignore"
+        },
+        "predicted": {
+          "severity": "medium",
+          "category": "auth",
+          "component": "auth_service",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 520.85,
+        "ttfc_ms": 19403.5,
+        "total_ms": 20200.72,
+        "prompt_tokens": 951,
+        "completion_tokens": 911,
+        "cached_tokens": 798,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_004",
+        "difficulty": "easy",
+        "domain": "ci_cd",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": true,
+          "component": true,
+          "action": false
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "network",
+          "component": "third_party",
+          "action": "auto_retry"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "network",
+          "component": "third_party",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 516.92,
+        "ttfc_ms": 7290.6,
+        "total_ms": 7987.64,
+        "prompt_tokens": 948,
+        "completion_tokens": 361,
+        "cached_tokens": 791,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_005",
+        "difficulty": "easy",
+        "domain": "backend_infra",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "infra",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "infra",
+          "action": "page_oncall"
+        },
+        "error": null,
+        "ttft_ms": 591.85,
+        "ttfc_ms": 6542.16,
+        "total_ms": 7340.85,
+        "prompt_tokens": 956,
+        "completion_tokens": 304,
+        "cached_tokens": 786,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_006",
+        "difficulty": "easy",
+        "domain": "ci_cd",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": true,
+          "category": false,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "config",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 562.15,
+        "ttfc_ms": 8269.51,
+        "total_ms": 8999.14,
+        "prompt_tokens": 930,
+        "completion_tokens": 396,
+        "cached_tokens": 786,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_007",
+        "difficulty": "easy",
+        "domain": "mobile_crashlytics",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "low",
+          "category": "client_bug",
+          "component": "third_party",
+          "action": "ignore"
+        },
+        "predicted": {
+          "severity": "low",
+          "category": "client_bug",
+          "component": "third_party",
+          "action": "ignore"
+        },
+        "error": null,
+        "ttft_ms": 622.55,
+        "ttfc_ms": 9608.4,
+        "total_ms": 10309.81,
+        "prompt_tokens": 986,
+        "completion_tokens": 455,
+        "cached_tokens": 804,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_008",
+        "difficulty": "medium",
+        "domain": "mobile_crashlytics",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": false,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "database",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 803.58,
+        "ttfc_ms": 8304.47,
+        "total_ms": 9027.02,
+        "prompt_tokens": 1045,
+        "completion_tokens": 385,
+        "cached_tokens": 792,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_009",
+        "difficulty": "medium",
+        "domain": "backend_api",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": false,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": false,
+          "component": false,
+          "action": false
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "config",
+          "component": "auth_service",
+          "action": "page_oncall"
+        },
+        "predicted": null,
+        "error": "Input should be 'api_gateway', 'auth_service', 'database', 'cache', 'ci_pipeline', 'mobile_client', 'infra' or 'third_party'",
+        "ttft_ms": 1058.83,
+        "ttfc_ms": 8684.37,
+        "total_ms": 9401.09,
+        "prompt_tokens": 1146,
+        "completion_tokens": 390,
+        "cached_tokens": 798,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_010",
+        "difficulty": "medium",
+        "domain": "ci_cd",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": true,
+          "category": false,
+          "component": false,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "client_bug",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 684.23,
+        "ttfc_ms": 9531.94,
+        "total_ms": 10287.47,
+        "prompt_tokens": 1016,
+        "completion_tokens": 448,
+        "cached_tokens": 791,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_011",
+        "difficulty": "medium",
+        "domain": "backend_api",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": true,
+          "component": true,
+          "action": false
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "network",
+          "component": "third_party",
+          "action": "auto_retry"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "network",
+          "component": "third_party",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 798.96,
+        "ttfc_ms": 10390.95,
+        "total_ms": 11118.88,
+        "prompt_tokens": 1046,
+        "completion_tokens": 481,
+        "cached_tokens": 798,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_012",
+        "difficulty": "medium",
+        "domain": "backend_api",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "database",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "database",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 971.56,
+        "ttfc_ms": 11197.69,
+        "total_ms": 11934.83,
+        "prompt_tokens": 1109,
+        "completion_tokens": 509,
+        "cached_tokens": 798,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_013",
+        "difficulty": "medium",
+        "domain": "ci_cd",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": false,
+          "action": true
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "auto_retry"
+        },
+        "predicted": {
+          "severity": "medium",
+          "category": "ci_build",
+          "component": "infra",
+          "action": "auto_retry"
+        },
+        "error": null,
+        "ttft_ms": 767.82,
+        "ttfc_ms": 7060.2,
+        "total_ms": 7789.51,
+        "prompt_tokens": 1028,
+        "completion_tokens": 328,
+        "cached_tokens": 791,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_014",
+        "difficulty": "medium",
+        "domain": "backend_api",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "config",
+          "component": "api_gateway",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "config",
+          "component": "api_gateway",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 879.34,
+        "ttfc_ms": 9469.97,
+        "total_ms": 10171.4,
+        "prompt_tokens": 1061,
+        "completion_tokens": 433,
+        "cached_tokens": 798,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_015",
+        "difficulty": "hard",
+        "domain": "backend_api",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": true,
+          "category": false,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "database",
+          "component": "database",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "critical",
+          "category": "concurrency",
+          "component": "database",
+          "action": "page_oncall"
+        },
+        "error": null,
+        "ttft_ms": 1609.84,
+        "ttfc_ms": 9620.05,
+        "total_ms": 10370.76,
+        "prompt_tokens": 1325,
+        "completion_tokens": 404,
+        "cached_tokens": 798,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_016",
+        "difficulty": "hard",
+        "domain": "mobile_crashlytics",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": false,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": false,
+          "component": false,
+          "action": false
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "client_bug",
+          "component": "third_party",
+          "action": "page_oncall"
+        },
+        "predicted": null,
+        "error": "Invalid JSON: EOF while parsing a value at line 1 column 0",
+        "ttft_ms": 942.75,
+        "ttfc_ms": null,
+        "total_ms": 46797.81,
+        "prompt_tokens": 1116,
+        "completion_tokens": 2048,
+        "cached_tokens": 803,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_017",
+        "difficulty": "hard",
+        "domain": "backend_infra",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "low",
+          "category": "config",
+          "component": "infra",
+          "action": "ignore"
+        },
+        "predicted": {
+          "severity": "low",
+          "category": "config",
+          "component": "infra",
+          "action": "ignore"
+        },
+        "error": null,
+        "ttft_ms": 702.89,
+        "ttfc_ms": 7098.23,
+        "total_ms": 7771.35,
+        "prompt_tokens": 1005,
+        "completion_tokens": 331,
+        "cached_tokens": 797,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_018",
+        "difficulty": "hard",
+        "domain": "mobile_crashlytics",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 1168.87,
+        "ttfc_ms": 11630.29,
+        "total_ms": 12387.09,
+        "prompt_tokens": 1173,
+        "completion_tokens": 514,
+        "cached_tokens": 803,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_019",
+        "difficulty": "hard",
+        "domain": "backend_api",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "cache",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "cache",
+          "action": "page_oncall"
+        },
+        "error": null,
+        "ttft_ms": 943.02,
+        "ttfc_ms": 7679.03,
+        "total_ms": 8453.36,
+        "prompt_tokens": 1101,
+        "completion_tokens": 349,
+        "cached_tokens": 798,
+        "cost_usd": 0.0
+      },
+      {
+        "case_id": "case_020",
+        "difficulty": "hard",
+        "domain": "ci_cd",
+        "provider": "local_think",
+        "model": "mlx-community/Qwen3-8B-4bit",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "auth",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "auth",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 1024.08,
+        "ttfc_ms": 8293.23,
+        "total_ms": 8994.65,
+        "prompt_tokens": 1117,
+        "completion_tokens": 371,
+        "cached_tokens": 792,
+        "cost_usd": 0.0
+      }
+    ],
+    "gemini": [
+      {
+        "case_id": "case_001",
+        "difficulty": "easy",
+        "domain": "mobile_crashlytics",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": false,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "client_bug",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "low",
+          "category": "client_bug",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 896.67,
+        "ttfc_ms": 896.67,
+        "total_ms": 1020.9,
+        "prompt_tokens": 1032,
+        "completion_tokens": 41,
+        "cached_tokens": 0,
+        "cost_usd": 0.00012
+      },
+      {
+        "case_id": "case_002",
+        "difficulty": "easy",
+        "domain": "mobile_crashlytics",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "mobile_client",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "mobile_client",
+          "action": "page_oncall"
+        },
+        "error": null,
+        "ttft_ms": 784.96,
+        "ttfc_ms": 784.96,
+        "total_ms": 879.83,
+        "prompt_tokens": 1047,
+        "completion_tokens": 42,
+        "cached_tokens": 0,
+        "cost_usd": 0.000121
+      },
+      {
+        "case_id": "case_003",
+        "difficulty": "easy",
+        "domain": "backend_api",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "low",
+          "category": "auth",
+          "component": "auth_service",
+          "action": "ignore"
+        },
+        "predicted": {
+          "severity": "low",
+          "category": "auth",
+          "component": "auth_service",
+          "action": "ignore"
+        },
+        "error": null,
+        "ttft_ms": 9303.0,
+        "ttfc_ms": 9303.0,
+        "total_ms": 9339.68,
+        "prompt_tokens": 1005,
+        "completion_tokens": 37,
+        "cached_tokens": 0,
+        "cost_usd": 0.000115
+      },
+      {
+        "case_id": "case_004",
+        "difficulty": "easy",
+        "domain": "ci_cd",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "network",
+          "component": "third_party",
+          "action": "auto_retry"
+        },
+        "predicted": {
+          "severity": "medium",
+          "category": "network",
+          "component": "third_party",
+          "action": "auto_retry"
+        },
+        "error": null,
+        "ttft_ms": 6141.61,
+        "ttfc_ms": 6141.61,
+        "total_ms": 6154.11,
+        "prompt_tokens": 997,
+        "completion_tokens": 39,
+        "cached_tokens": 0,
+        "cost_usd": 0.000115
+      },
+      {
+        "case_id": "case_005",
+        "difficulty": "easy",
+        "domain": "backend_infra",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "infra",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "infra",
+          "action": "page_oncall"
+        },
+        "error": null,
+        "ttft_ms": 475.6,
+        "ttfc_ms": 475.6,
+        "total_ms": 565.54,
+        "prompt_tokens": 1007,
+        "completion_tokens": 40,
+        "cached_tokens": 0,
+        "cost_usd": 0.000117
+      },
+      {
+        "case_id": "case_006",
+        "difficulty": "easy",
+        "domain": "ci_cd",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 5815.32,
+        "ttfc_ms": 5815.32,
+        "total_ms": 5919.74,
+        "prompt_tokens": 975,
+        "completion_tokens": 41,
+        "cached_tokens": 0,
+        "cost_usd": 0.000114
+      },
+      {
+        "case_id": "case_007",
+        "difficulty": "easy",
+        "domain": "mobile_crashlytics",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": false,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": false,
+          "action": true
+        },
+        "expected": {
+          "severity": "low",
+          "category": "client_bug",
+          "component": "third_party",
+          "action": "ignore"
+        },
+        "predicted": {
+          "severity": "low",
+          "category": "client_bug",
+          "component": "mobile_client",
+          "action": "ignore"
+        },
+        "error": null,
+        "ttft_ms": 640.44,
+        "ttfc_ms": 640.44,
+        "total_ms": 784.3,
+        "prompt_tokens": 1033,
+        "completion_tokens": 39,
+        "cached_tokens": 0,
+        "cost_usd": 0.000119
+      },
+      {
+        "case_id": "case_008",
+        "difficulty": "medium",
+        "domain": "mobile_crashlytics",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 430.63,
+        "ttfc_ms": 430.63,
+        "total_ms": 522.69,
+        "prompt_tokens": 1126,
+        "completion_tokens": 40,
+        "cached_tokens": 0,
+        "cost_usd": 0.000129
+      },
+      {
+        "case_id": "case_009",
+        "difficulty": "medium",
+        "domain": "backend_api",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "config",
+          "component": "auth_service",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "critical",
+          "category": "config",
+          "component": "auth_service",
+          "action": "page_oncall"
+        },
+        "error": null,
+        "ttft_ms": 446.31,
+        "ttfc_ms": 446.31,
+        "total_ms": 482.01,
+        "prompt_tokens": 1221,
+        "completion_tokens": 40,
+        "cached_tokens": 0,
+        "cost_usd": 0.000138
+      },
+      {
+        "case_id": "case_010",
+        "difficulty": "medium",
+        "domain": "ci_cd",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 7268.11,
+        "ttfc_ms": 7268.11,
+        "total_ms": 7380.59,
+        "prompt_tokens": 1063,
+        "completion_tokens": 41,
+        "cached_tokens": 0,
+        "cost_usd": 0.000123
+      },
+      {
+        "case_id": "case_011",
+        "difficulty": "medium",
+        "domain": "backend_api",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "network",
+          "component": "third_party",
+          "action": "auto_retry"
+        },
+        "predicted": {
+          "severity": "medium",
+          "category": "network",
+          "component": "third_party",
+          "action": "auto_retry"
+        },
+        "error": null,
+        "ttft_ms": 535.14,
+        "ttfc_ms": 535.14,
+        "total_ms": 591.79,
+        "prompt_tokens": 1115,
+        "completion_tokens": 39,
+        "cached_tokens": 0,
+        "cost_usd": 0.000127
+      },
+      {
+        "case_id": "case_012",
+        "difficulty": "medium",
+        "domain": "backend_api",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "database",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "database",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 5403.43,
+        "ttfc_ms": 5403.43,
+        "total_ms": 5482.67,
+        "prompt_tokens": 1167,
+        "completion_tokens": 38,
+        "cached_tokens": 0,
+        "cost_usd": 0.000132
+      },
+      {
+        "case_id": "case_013",
+        "difficulty": "medium",
+        "domain": "ci_cd",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "auto_retry"
+        },
+        "predicted": {
+          "severity": "medium",
+          "category": "ci_build",
+          "component": "ci_pipeline",
+          "action": "auto_retry"
+        },
+        "error": null,
+        "ttft_ms": 7343.63,
+        "ttfc_ms": 7343.63,
+        "total_ms": 7435.36,
+        "prompt_tokens": 1074,
+        "completion_tokens": 41,
+        "cached_tokens": 0,
+        "cost_usd": 0.000124
+      },
+      {
+        "case_id": "case_014",
+        "difficulty": "medium",
+        "domain": "backend_api",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "medium",
+          "category": "config",
+          "component": "api_gateway",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "medium",
+          "category": "config",
+          "component": "api_gateway",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 841.51,
+        "ttfc_ms": 841.51,
+        "total_ms": 980.87,
+        "prompt_tokens": 1129,
+        "completion_tokens": 39,
+        "cached_tokens": 0,
+        "cost_usd": 0.000129
+      },
+      {
+        "case_id": "case_015",
+        "difficulty": "hard",
+        "domain": "backend_api",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "database",
+          "component": "database",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "critical",
+          "category": "database",
+          "component": "database",
+          "action": "page_oncall"
+        },
+        "error": null,
+        "ttft_ms": 6704.84,
+        "ttfc_ms": 6704.84,
+        "total_ms": 6848.75,
+        "prompt_tokens": 1407,
+        "completion_tokens": 38,
+        "cached_tokens": 0,
+        "cost_usd": 0.000156
+      },
+      {
+        "case_id": "case_016",
+        "difficulty": "hard",
+        "domain": "mobile_crashlytics",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "client_bug",
+          "component": "third_party",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "critical",
+          "category": "client_bug",
+          "component": "third_party",
+          "action": "page_oncall"
+        },
+        "error": null,
+        "ttft_ms": 5469.45,
+        "ttfc_ms": 5469.45,
+        "total_ms": 5474.74,
+        "prompt_tokens": 1176,
+        "completion_tokens": 42,
+        "cached_tokens": 0,
+        "cost_usd": 0.000134
+      },
+      {
+        "case_id": "case_017",
+        "difficulty": "hard",
+        "domain": "backend_infra",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "low",
+          "category": "config",
+          "component": "infra",
+          "action": "ignore"
+        },
+        "predicted": {
+          "severity": "low",
+          "category": "config",
+          "component": "infra",
+          "action": "ignore"
+        },
+        "error": null,
+        "ttft_ms": 7502.01,
+        "ttfc_ms": 7502.01,
+        "total_ms": 7526.13,
+        "prompt_tokens": 1061,
+        "completion_tokens": 35,
+        "cached_tokens": 0,
+        "cost_usd": 0.00012
+      },
+      {
+        "case_id": "case_018",
+        "difficulty": "hard",
+        "domain": "mobile_crashlytics",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "concurrency",
+          "component": "mobile_client",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 6322.32,
+        "ttfc_ms": 6322.32,
+        "total_ms": 6426.57,
+        "prompt_tokens": 1240,
+        "completion_tokens": 40,
+        "cached_tokens": 0,
+        "cost_usd": 0.00014
+      },
+      {
+        "case_id": "case_019",
+        "difficulty": "hard",
+        "domain": "backend_api",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "cache",
+          "action": "page_oncall"
+        },
+        "predicted": {
+          "severity": "critical",
+          "category": "memory_oom",
+          "component": "cache",
+          "action": "page_oncall"
+        },
+        "error": null,
+        "ttft_ms": 4491.97,
+        "ttfc_ms": 4491.97,
+        "total_ms": 4588.17,
+        "prompt_tokens": 1163,
+        "completion_tokens": 40,
+        "cached_tokens": 0,
+        "cost_usd": 0.000132
+      },
+      {
+        "case_id": "case_020",
+        "difficulty": "hard",
+        "domain": "ci_cd",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "json_valid": true,
+        "exact_match": true,
+        "field_matches": {
+          "severity": true,
+          "category": true,
+          "component": true,
+          "action": true
+        },
+        "expected": {
+          "severity": "high",
+          "category": "auth",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "predicted": {
+          "severity": "high",
+          "category": "auth",
+          "component": "ci_pipeline",
+          "action": "create_ticket"
+        },
+        "error": null,
+        "ttft_ms": 635.31,
+        "ttfc_ms": 635.31,
+        "total_ms": 664.49,
+        "prompt_tokens": 1178,
+        "completion_tokens": 39,
+        "cached_tokens": 0,
+        "cost_usd": 0.000133
+      }
+    ]
+  }
+}
